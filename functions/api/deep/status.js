@@ -1,5 +1,5 @@
 // Polls the deep scan: run state from GitHub, findings from the committed summary.
-import { REPO, WORKFLOW, SUMMARY_PATH, ALLOWED_TARGETS, normalizeTarget, json, gh } from '../../_lib/config.js';
+import { REPO, WORKFLOW, SUMMARY_PATH, normalizeTarget, json, gh } from '../../_lib/config.js';
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -7,7 +7,6 @@ export async function onRequestGet({ request, env }) {
   const since = Number(url.searchParams.get('since') || 0);
 
   if (!target) return json({ error: 'لينك غير مفهوم.' }, 400);
-  if (!ALLOWED_TARGETS.includes(target)) return json({ error: 'اللينك ده مش في قائمة الفحص العميق.' }, 403);
   if (!env.GITHUB_TOKEN) return json({ error: 'الفحص العميق مش مظبوط على السيرفر.' }, 503);
 
   const runs = await gh(env, '/repos/' + REPO + '/actions/workflows/' + WORKFLOW + '/runs?per_page=10&event=workflow_dispatch');

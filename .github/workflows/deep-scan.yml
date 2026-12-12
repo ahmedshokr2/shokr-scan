@@ -80,6 +80,18 @@ jobs:
           ls "$HOME/nuclei-templates" | head -5
           echo "templates: $(nuclei -tl -t "$HOME/nuclei-templates" 2>/dev/null | wc -l)"
 
+      - name: Record the authorization declaration
+        if: inputs.declared_hash != ''
+        run: |
+          {
+            echo "## تصريح الفحص · Authorization"
+            echo ""
+            echo "- **الموقع:** ${{ inputs.target }}"
+            echo "- **النص اللي اتقبل:** ${{ inputs.declared_text }}"
+            echo "- **وقت الإقرار:** ${{ inputs.declared_at }}"
+            echo "- **بصمة النص (SHA-256):** \`${{ inputs.declared_hash }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Nikto (read-only tuning)
         continue-on-error: true
         run: |
@@ -142,6 +154,10 @@ jobs:
       - name: Build the Arabic summary
         env:
           GITHUB_RUN_ID: ${{ github.run_id }}
+          DECLARED_AT: ${{ inputs.declared_at }}
+          DECLARED_HASH: ${{ inputs.declared_hash }}
+          DECLARED_TEXT: ${{ inputs.declared_text }}
+          DECLARED_TARGET: ${{ inputs.target }}
         run: python3 scripts/summarize.py artifacts scan-results
       - name: Commit the summary
         run: |

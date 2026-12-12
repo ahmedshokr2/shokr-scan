@@ -178,6 +178,14 @@ def main():
     md.append('')
     md.append('النتيجة دي ملاحظات أدوات مش تقرير مخترق. أي حاجة مش ظاهرة هنا مش معناها إنها آمنة، وأي أداة ماشتغلتش مكتوب جنبها إنها ماشتغلتش.')
     md.append('')
+    if os.environ.get('DECLARED_HASH'):
+        md.append('## تصريح الفحص')
+        md.append('')
+        md.append('- الموقع: %s' % os.environ.get('DECLARED_TARGET', ''))
+        md.append('- النص اللي اتقبل: %s' % os.environ.get('DECLARED_TEXT', ''))
+        md.append('- وقت الإقرار: %s' % os.environ.get('DECLARED_AT', ''))
+        md.append('- بصمة النص (SHA-256): `%s`' % os.environ.get('DECLARED_HASH', ''))
+        md.append('')
     md.append('## الملخص')
     md.append('')
     md.append('| الموقع | Nuclei | Nikto | ZAP |')
@@ -251,14 +259,24 @@ def main():
     # Machine-readable copy for the website: it lets the site show the findings
     # of one specific run, and refuse to show an older run's results.
     run_id = os.environ.get('GITHUB_RUN_ID', '')
+    declaration = None
+    if os.environ.get('DECLARED_HASH'):
+        declaration = {
+            'target': os.environ.get('DECLARED_TARGET', ''),
+            'text': os.environ.get('DECLARED_TEXT', ''),
+            'at': os.environ.get('DECLARED_AT', ''),
+            'hash': os.environ.get('DECLARED_HASH', ''),
+        }
     payload = {
         'run_id': run_id,
+        'declaration': declaration,
         'generated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'totals': total,
         'targets': [
             {
                 'target': run['target'],
                 'run_id': run_id,
+                'declaration': declaration,
                 'nuclei': run['nuclei'],
                 'nikto': run['nikto'],
                 'zap': run['zap'],

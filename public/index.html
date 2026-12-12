@@ -47,7 +47,11 @@
       <input id="deepCode" type="password" placeholder="كود الفحص العميق" autocomplete="off" spellcheck="false">
       <button id="deepBtn" type="button">ابدأ الفحص العميق</button>
     </div>
-    <p class="deepNote" id="deepNote">اللينك اللي فوق لازم يكون واحد من مواقعك: lecture-ai-ehf.pages.dev، shokr-scan.pages.dev، shokr-store.pages.dev، shokr-tracker.vercel.app. الكود عند صاحب الموقع بس.</p>
+    <label class="declare" for="deepDeclare">
+      <input type="checkbox" id="deepDeclare">
+      <span>أقر بأني مالك الموقع أو معايا تصريح مكتوب بفحصه</span>
+    </label>
+    <p class="deepNote" id="deepNote">الفحص العميق لأي موقع بشرط الإقرار فوق والكود. الفحص قراءة فقط: مفيش قوالب هجومية ولا تخمين كلمات سر ولا fuzzing. الإقرار بيتسجل مع التشغيل (الموقع + الوقت + بصمة النص).</p>
     <div id="deepStatus"></div>
   </section>
 

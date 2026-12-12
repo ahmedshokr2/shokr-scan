@@ -144,6 +144,7 @@ function render(d) {
 /* ---------- فحص عميق (Nuclei + Nikto + ZAP على GitHub Actions) ---------- */
 const deepBtn = document.getElementById('deepBtn');
 const deepCode = document.getElementById('deepCode');
+const deepDeclare = document.getElementById('deepDeclare');
 const deepStatus = document.getElementById('deepStatus');
 let deepPoll = null;
 let deepTimer = null;
@@ -257,6 +258,10 @@ if (deepBtn) {
     if (!url) { deepNote('اكتب لينك الموقع فوق الأول.'); return; }
     const code = deepCode.value.trim();
     if (!code) { deepNote('اكتب كود الفحص العميق.'); return; }
+    if (!deepDeclare || !deepDeclare.checked) {
+      deepNote('لازم تأكد الأول إنك مالك الموقع أو معاك تصريح مكتوب بفحصه.');
+      return;
+    }
     stopDeep();
     deepBtn.disabled = true;
     deepStatus.innerHTML = '<div class="msg load" style="display:block"><span class="dot"></span>ببعت الفحص العميق لـ GitHub…</div>';
@@ -264,7 +269,7 @@ if (deepBtn) {
       const res = await fetch('/api/deep', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ url, code }),
+        body: JSON.stringify({ url, code, declaration: { accepted: true } }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || d.error) {
