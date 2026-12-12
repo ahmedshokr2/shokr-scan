@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shokr Scan — فحص أمان أي موقع في ثانية</title>
+<meta name="description" content="أداة عربية تفحص أمان أي موقع من برّه: HTTPS، الهيدرز، الكوكيز، الملفات المكشوفة، و SPF/DMARC — بتقرير واضح وترتيب للإصلاح.">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🛡️</div>
+    <div class="brand">
+      <h1>Shokr Scan</h1>
+      <p>فحص أمان المواقع من برّه — بالعربي</p>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>اكتب لينك أي موقع، <span>خد تقرير أمان</span> في ثانية</h2>
+    <p>الأداة بتفتح اللينك مرة واحدة وبتشوف اللي أي حد على الإنترنت يقدر يشوفه: الهيدرز، الكوكيز، ملفات مكشوفة، وإعدادات الإيميل. وبتقولك تصلّح إيه الأول.</p>
+  </section>
+
+  <form id="scanForm" autocomplete="off">
+    <label for="urlInput">لينك الموقع</label>
+    <input id="urlInput" type="text" inputmode="url" placeholder="https://example.com" spellcheck="false" required>
+    <button class="primary" id="goBtn" type="submit">افحص الموقع</button>
+  </form>
+  <div class="examples" id="examples">
+    <button class="chip" type="button" data-url="https://lecture-ai-ehf.pages.dev">lecture-ai-ehf.pages.dev</button>
+    <button class="chip" type="button" data-url="https://github.com">github.com</button>
+    <button class="chip" type="button" data-url="https://example.com">example.com</button>
+  </div>
+
+  <div class="msg" id="msg"></div>
+  <section id="result" hidden></section>
+
+  <footer>
+    <div>اتعملت بواسطة <b>أحمد شكر</b> · أداة مجانية، محدودة بـ 6 فحوصات كل 10 دقايق لكل IP.</div>
+    <div class="footnote">الفحص من برّه بس. مش بيحاول يدخل ولا بيكسر حاجة، وبيعرض "مش متفحص" لأي حاجة مش ممكن يشوفها. ومش بنخزّن نتيجة أي فحص.</div>
+  </footer>
+</div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>
