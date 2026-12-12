@@ -1,0 +1,9 @@
+{
+ "domains": {
+  "shokr-scan.pages.dev": {
+   "at": "2026-12-12T16:01:24.874Z",
+   "method": "wellknown",
+   "hash": "a1123b10e2fd99b4a0c92ba823b94f51"
+  }
+ }
+}
