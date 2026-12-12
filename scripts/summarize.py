@@ -125,6 +125,8 @@ def read_zap(path):
 
 def sev_key(value):
     value = (value or '').lower()
+    if value in ('informational', 'info'):
+        return 'info'
     return value if value in SEV_AR else 'info'
 
 
