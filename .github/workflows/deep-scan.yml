@@ -69,28 +69,43 @@ jobs:
       - name: Nikto (read-only tuning)
         continue-on-error: true
         run: |
+          set +e
           timeout 600 nikto -h "${{ matrix.target }}" \
             -Tuning 23b -nointeractive -ask no -Pause 0.3 \
-            -Format txt -output out/nikto.txt || true
-          echo "nikto exit handled"
+            -Format txt -output out/nikto.txt
+          echo "rc=$?" > out/nikto.status
+          cat out/nikto.status
 
-      - name: Nuclei (standard + misconfiguration, no intrusive templates)
+      - name: Nuclei (detection + headers/misconfiguration, no intrusive templates)
         continue-on-error: true
         run: |
+          set +e
           timeout 600 nuclei -u "${{ matrix.target }}" -jsonl -o out/nuclei.jsonl \
+            -tags cve,exposure,misconfig,headers,ssl,tls,tech,detect,panel,config \
             -severity info,low,medium,high,critical \
             -etags intrusive,fuzz,fuzzing,bruteforce,brute-force,dos,default-logins,files \
-            -rl 25 -c 15 -timeout 10 -retries 1 -ni -silent || true
+            -rl 40 -c 25 -timeout 10 -retries 1 -ni -duc -silent
+          echo "rc=$?" > out/nuclei.status
           wc -l out/nuclei.jsonl 2>/dev/null || echo "no nuclei output"
+          cat out/nuclei.status
 
       - name: ZAP baseline (passive only)
         continue-on-error: true
         run: |
-          chmod -R a+rwx out/zap
-          timeout 900 docker run --rm -v "$PWD/out/zap:/zap/wrk:rw" \
-            ghcr.io/zaproxy/zap-stable \
-            /zap/zap-baseline.py -t "${{ matrix.target }}" -J zap.json -w zap.md -m 3 -I || true
-          ls -la out/zap || true
+          set +e
+          # ghcr.io pulls are denied for anonymous runners, so run the official
+          # release tarball directly (Java is already on the runner).
+          java -version 2>&1 | head -1
+          TAG=$(curl -s https://api.github.com/repos/zaproxy/zaproxy/releases/latest | jq -r .tag_name)
+          VER=${TAG#v}
+          curl -sL -o zap.tar.gz "https://github.com/zaproxy/zaproxy/releases/download/${TAG}/ZAP_${VER}_Linux.tar.gz"
+          tar xzf zap.tar.gz
+          chmod -R a+rwx out/zap "ZAP_${VER}" || true
+          timeout 900 "ZAP_${VER}/zap-baseline.py" -t "${{ matrix.target }}" \
+            -J out/zap/zap.json -w out/zap/zap.md -m 3 -I -d 1
+          echo "rc=$?" > out/zap.status
+          ls -la out/zap
+          cat out/zap.status
 
       - name: Upload raw output
         if: always()

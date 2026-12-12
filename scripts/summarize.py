@@ -3,8 +3,9 @@
 
 Usage: python3 scripts/summarize.py <artifacts-dir> <output-dir>
 
-Reads only what the tools actually wrote. Missing or empty output is reported as
-"no output", never as a pass.
+Only what the tools actually wrote is reported. A tool that produced nothing,
+or was cut off by its timeout, is said to have produced nothing — never turned
+into a pass.
 """
 import datetime
 import json
@@ -20,14 +21,37 @@ SEV_AR = {
     'info': ('⚪', 'معلومة'),
     'informational': ('⚪', 'معلومة'),
 }
+SEV_ORDER = ['critical', 'high', 'medium', 'low', 'info']
 NIKTO_SKIP = (
-    'Target IP', 'Target Hostname', 'Target Port', 'Start Time', 'End Time',
-    'host(s) tested', 'No web server found', 'SSL Info', 'Platform:',
+    'Target IP', 'Target Host', 'Target Hostname', 'Target Port', 'Target Server',
+    'Start Time', 'End Time', 'host(s) tested', 'No web server found',
 )
+
+
+def read_status(folder, name):
+    path = os.path.join(folder, name + '.status')
+    if not os.path.exists(path):
+        return None
+    text = open(path, encoding='utf-8', errors='replace').read().strip()
+    m = re.search(r'(\d+)', text)
+    return int(m.group(1)) if m else None
+
+
+def status_note(rc, produced):
+    if rc == 124:
+        return '⏱️ الأداة اتقطعت لما الوقت المسموح خلص، فالنتيجة ناقصة.'
+    if not produced:
+        if rc is None:
+            return '⚠️ الأداة ماشتغلتش في التشغيل ده (مفيش ناتج خالص).'
+        return '⚠️ الأداة رجعت بكود %d ومفيش ناتج (شوف لوج الـ run).' % rc
+    if rc not in (0, 1, 2, None):
+        return '⚠️ الأداة رجعت بكود %d — الناتج ممكن يكون ناقص.' % rc
+    return ''
 
 
 def read_jsonl(path):
     items = []
+    seen = set()
     if not os.path.exists(path):
         return items
     with open(path, encoding='utf-8', errors='replace') as fh:
@@ -40,12 +64,22 @@ def read_jsonl(path):
             except ValueError:
                 continue
             info = d.get('info') or {}
+            extracted = d.get('extracted-results') or []
+            if isinstance(extracted, str):
+                extracted = [extracted]
+            matcher = d.get('matcher-name') or ''
+            key = (d.get('template-id'), d.get('matched-at'), matcher, tuple(extracted))
+            if key in seen:
+                continue
+            seen.add(key)
             items.append({
                 'name': info.get('name') or d.get('template-id') or 'بدون اسم',
                 'severity': str(info.get('severity') or 'info').lower(),
                 'url': d.get('matched-at') or d.get('host') or '',
                 'id': d.get('template-id') or '',
-                'desc': re.sub(r'\s+', ' ', str(info.get('description') or ''))[:400],
+                'matcher': str(matcher),
+                'extracted': [str(x)[:160] for x in extracted][:6],
+                'desc': re.sub(r'\s+', ' ', str(info.get('description') or ''))[:300],
             })
     return items
 
@@ -62,7 +96,8 @@ def read_nikto(path):
             body = line[2:].strip()
             if any(skip in body for skip in NIKTO_SKIP):
                 continue
-            lines.append(body)
+            if body not in lines:
+                lines.append(body)
     return lines
 
 
@@ -83,7 +118,7 @@ def read_zap(path):
                 'name': alert.get('alert') or 'بدون اسم',
                 'risk': risk or 'info',
                 'uris': uris,
-                'desc': re.sub(r'<[^>]+>', '', str(alert.get('desc') or ''))[:400],
+                'desc': re.sub(r'<[^>]+>', '', str(alert.get('desc') or ''))[:300],
             })
     return alerts
 
@@ -104,19 +139,29 @@ def main():
         folder = os.path.join(artifacts, entry)
         if not os.path.isdir(folder):
             continue
-        target = ''
+        if not any(os.scandir(folder)):
+            continue
         tfile = os.path.join(folder, 'target.txt')
+        target = ''
         if os.path.exists(tfile):
             target = open(tfile, encoding='utf-8', errors='replace').read().strip()
         target = target or entry
+        nuclei = read_jsonl(os.path.join(folder, 'nuclei.jsonl'))
+        nikto = read_nikto(os.path.join(folder, 'nikto.txt'))
+        zap = read_zap(os.path.join(folder, 'zap', 'zap.json'))
         runs.append({
             'target': target,
-            'nuclei': read_jsonl(os.path.join(folder, 'nuclei.jsonl')),
-            'nikto': read_nikto(os.path.join(folder, 'nikto.txt')),
-            'zap': read_zap(os.path.join(folder, 'zap', 'zap.json')),
+            'nuclei': nuclei,
+            'nikto': nikto,
+            'zap': zap,
+            'notes': [
+                ('Nuclei', status_note(read_status(folder, 'nuclei'), bool(nuclei))),
+                ('Nikto', status_note(read_status(folder, 'nikto'), bool(nikto))),
+                ('ZAP', status_note(read_status(folder, 'zap'), bool(zap))),
+            ],
         })
 
-    total = {'critical': 0, 'high': 0, 'medium': 0, 'low': 0, 'info': 0}
+    total = {k: 0 for k in SEV_ORDER}
     for run in runs:
         for f in run['nuclei']:
             total[sev_key(f['severity'])] += 1
@@ -127,7 +172,9 @@ def main():
     md = []
     md.append('# نتيجة الفحص العميق — %s' % now)
     md.append('')
-    md.append('فحص آلي (Nuclei + Nikto + ZAP baseline) على المواقع المسجّلة في `.github/scan-targets.json`، وكل الطلبات من برّه وبقتل للقراءة فقط: مفيش قوالب هجومية ولا تخمين كلمات سر ولا fuzzing. النتيجة دي ملاحظات أدوات مش تقرير مخترق، وأي حاجة مش ظاهرة هنا مش معناها إنها آمنة.')
+    md.append('فحص آلي (Nuclei + Nikto + ZAP baseline) على المواقع المسجّلة في `.github/scan-targets.json`. كل الأدوات قراءة فقط: مفيش قوالب هجومية، ولا تخمين كلمات سر، ولا fuzzing، ولا استغلال ثغرة.')
+    md.append('')
+    md.append('النتيجة دي ملاحظات أدوات مش تقرير مخترق. أي حاجة مش ظاهرة هنا مش معناها إنها آمنة، وأي أداة ماشتغلتش مكتوب جنبها إنها ماشتغلتش.')
     md.append('')
     md.append('## الملخص')
     md.append('')
@@ -138,7 +185,9 @@ def main():
         for f in run['nuclei']:
             sev[sev_key(f['severity'])] = sev.get(sev_key(f['severity']), 0) + 1
         nuc = '، '.join('%s %d' % (SEV_AR[k][1], v) for k, v in sev.items()) or 'مفيش'
-        md.append('| %s | %s | %d | %d |' % (run['target'], nuc, len(run['nikto']), len(run['zap'])))
+        zap_note = dict(run['notes']).get('ZAP') or ''
+        zap_cell = str(len(run['zap'])) if run['zap'] else ('ماشتغلتش' if zap_note else 'مفيش')
+        md.append('| %s | %s | %d | %s |' % (run['target'], nuc, len(run['nikto']), zap_cell))
     md.append('')
     md.append('الإجمالي: %d خطير، %d عالي، %d متوسط، %d بسيط، %d معلومة.' % (
         total['critical'], total['high'], total['medium'], total['low'], total['info']))
@@ -147,37 +196,44 @@ def main():
     for run in runs:
         md.append('## %s' % run['target'])
         md.append('')
-        if not (run['nuclei'] or run['nikto'] or run['zap']):
-            md.append('مفيش أي ناتج من الأدوات التلاتة في التشغيل ده (ممكن يكون الموقع حجب الفحص أو الأدوات مالقيتش حاجة). ده مش دليل إن الموقع سليم.')
-            md.append('')
-            continue
+        for tool, n in run['notes']:
+            if n:
+                md.append('> **%s:** %s' % (tool, n))
+                md.append('')
 
         if run['nuclei']:
             md.append('### Nuclei')
             md.append('')
-            for f in sorted(run['nuclei'], key=lambda x: list(SEV_AR).index(sev_key(x['severity']))):
+            for f in sorted(run['nuclei'], key=lambda x: SEV_ORDER.index(sev_key(x['severity']))):
                 icon, label = SEV_AR[sev_key(f['severity'])]
                 md.append('- %s **%s** (%s) — `%s`' % (icon, f['name'], label, f['url']))
-                if f['desc']:
+                if f['extracted']:
+                    md.append('  - اتشاف: %s' % '، '.join('`%s`' % e for e in f['extracted']))
+                elif f['matcher']:
+                    md.append('  - الاختبار: `%s`' % f['matcher'])
+                elif f['desc']:
                     md.append('  - %s' % f['desc'])
             md.append('')
         if run['zap']:
             md.append('### ZAP (فحص سلبي)')
             md.append('')
-            for z in sorted(run['zap'], key=lambda x: list(SEV_AR).index(sev_key(x['risk']))):
+            for z in sorted(run['zap'], key=lambda x: SEV_ORDER.index(sev_key(x['risk']))):
                 icon, label = SEV_AR[sev_key(z['risk'])]
                 where = '`%s`' % z['uris'][0] if z['uris'] else '—'
                 md.append('- %s **%s** (%s) — %s' % (icon, z['name'], label, where))
                 if z['desc']:
-                    md.append('  - %s' % z['desc'][:300])
+                    md.append('  - %s' % z['desc'])
             md.append('')
         if run['nikto']:
             md.append('### Nikto (ملاحظات)')
             md.append('')
-            for line in run['nikto'][:60]:
+            for line in run['nikto'][:40]:
                 md.append('- %s' % line)
-            if len(run['nikto']) > 60:
-                md.append('- … و%d ملاحظة تانية (شوف الـ artifact)' % (len(run['nikto']) - 60))
+            if len(run['nikto']) > 40:
+                md.append('- … و%d ملاحظة تانية (شوف الـ artifact)' % (len(run['nikto']) - 40))
+            md.append('')
+        if not (run['nuclei'] or run['nikto'] or run['zap']):
+            md.append('مفيش أي ناتج من التلات أدوات في التشغيل ده. ده مش دليل إن الموقع سليم — شوف لوج الـ run.')
             md.append('')
 
     md.append('---')
