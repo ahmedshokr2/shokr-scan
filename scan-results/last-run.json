@@ -1,28 +1,28 @@
 {
- "run_id": "48996454326",
+ "run_id": "48997406659",
  "declaration": {
   "target": "https://shokr-scan.pages.dev",
   "text": "أقر بأني مالك الموقع أو معايا تصريح مكتوب بفحصه",
-  "at": "2026-12-12T16:16:03.027Z",
-  "hash": "07fa7ef6da7d52addb49c224dbde07d2b23bae49cb269cb1bfedccbb177c821b"
+  "at": "2026-12-12T16:25:14.997Z",
+  "hash": "0aa535f62a7aad24729fa5f41317da445cfeb0302d2e55c99a9e18bbd547ce4d"
  },
- "generated_at": "2026-12-12T16:23:43.226974+00:00",
+ "generated_at": "2026-12-12T16:33:52.138274+00:00",
  "totals": {
   "critical": 0,
   "high": 0,
-  "medium": 1,
-  "low": 1,
-  "info": 16
+  "medium": 0,
+  "low": 0,
+  "info": 13
  },
  "targets": [
   {
    "target": "https://shokr-scan.pages.dev",
-   "run_id": "48996454326",
+   "run_id": "48997406659",
    "declaration": {
     "target": "https://shokr-scan.pages.dev",
     "text": "أقر بأني مالك الموقع أو معايا تصريح مكتوب بفحصه",
-    "at": "2026-12-12T16:16:03.027Z",
-    "hash": "07fa7ef6da7d52addb49c224dbde07d2b23bae49cb269cb1bfedccbb177c821b"
+    "at": "2026-12-12T16:25:14.997Z",
+    "hash": "0aa535f62a7aad24729fa5f41317da445cfeb0302d2e55c99a9e18bbd547ce4d"
    },
    "nuclei": [
     {
@@ -119,8 +119,8 @@
      "id": "ssl-dns-names",
      "matcher": "",
      "extracted": [
-      "shokr-scan.pages.dev",
-      "*.shokr-scan.pages.dev"
+      "*.shokr-scan.pages.dev",
+      "shokr-scan.pages.dev"
      ],
      "desc": "Extract the Subject Alternative Name (SAN) from the target's certificate. SAN facilitates the usage of additional hostnames with the same certificate. "
     },
@@ -131,8 +131,8 @@
      "id": "wildcard-tls",
      "matcher": "",
      "extracted": [
-      " SAN: [*.shokr-scan.pages.dev shokr-scan.pages.dev]",
-      "CN: shokr-scan.pages.dev"
+      "CN: shokr-scan.pages.dev",
+      " SAN: [*.shokr-scan.pages.dev shokr-scan.pages.dev]"
      ],
      "desc": "Checks a sites certificate to see if there are wildcard CN or SAN entries. "
     }
@@ -141,7 +141,18 @@
     "GET /: The anti-clickjacking X-Frame-Options header is not present.",
     "GET /: Uncommon header 'cf-ray' found, with contents: -"
    ],
-   "zap": [
+   "zap": [],
+   "zap_other": [
+    {
+     "name": "CORS Misconfiguration",
+     "risk": "medium",
+     "uris": [
+      "https://shokr-scan.pages.dev",
+      "https://shokr-scan.pages.dev/",
+      "https://shokr-scan.pages.dev/robots.txt"
+     ],
+     "desc": "This CORS misconfiguration could allow an attacker to perform AJAX queries to the vulnerable website from a malicious page loaded by the victim's user agent.In order to perform authenticated AJAX queries, the server must specify the header \"Access-Control-Allow-Credentials: true\" and the \"Access-Con"
+    },
     {
      "name": "Cross-Domain Misconfiguration",
      "risk": "medium",
@@ -151,6 +162,16 @@
       "https://shokr-scan.pages.dev/robots.txt"
      ],
      "desc": "Web browser data loading may be possible, due to a Cross Origin Resource Sharing (CORS) misconfiguration on the web server."
+    },
+    {
+     "name": "Proxy Disclosure",
+     "risk": "medium",
+     "uris": [
+      "https://shokr-scan.pages.dev",
+      "https://shokr-scan.pages.dev/",
+      "https://shokr-scan.pages.dev/app.js"
+     ],
+     "desc": "1 proxy server(s) were detected or fingerprinted. This information helps a potential attacker to determine- A list of targets for an attack against the application. - Potential vulnerabilities on the proxy servers that service the application. - The presence or absence of any proxy-based components "
     },
     {
      "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
@@ -193,11 +214,12 @@
      "desc": "The response contents are storable by caching components such as proxy servers, but will not be retrieved directly from the cache, without validating the request upstream, in response to similar requests from other users."
     }
    ],
-   "zap_other": [],
-   "zap_total": 5,
+   "zap_total": 7,
    "sqlmap": [],
-   "mode": "passive",
-   "notes": {}
+   "mode": "active",
+   "notes": {
+    "ZAP": "⚠️ الأداة رجعت بكود 0 ومفيش ناتج (شوف لوج الـ run)."
+   }
   }
  ]
 }
