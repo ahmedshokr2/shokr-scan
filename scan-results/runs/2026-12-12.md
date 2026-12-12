@@ -1,8 +1,15 @@
-# نتيجة الفحص العميق — 2026-12-12 15:30 UTC
+# نتيجة الفحص العميق — 2026-12-12 16:13 UTC
 
 فحص آلي (Nuclei + Nikto + ZAP baseline) على المواقع المسجّلة في `.github/scan-targets.json`. كل الأدوات قراءة فقط: مفيش قوالب هجومية، ولا تخمين كلمات سر، ولا fuzzing، ولا استغلال ثغرة.
 
 النتيجة دي ملاحظات أدوات مش تقرير مخترق. أي حاجة مش ظاهرة هنا مش معناها إنها آمنة، وأي أداة ماشتغلتش مكتوب جنبها إنها ماشتغلتش.
+
+## تصريح الفحص
+
+- الموقع: https://shokr-scan.pages.dev
+- النص اللي اتقبل: declared
+- وقت الإقرار: 2026-12-12T16:02:00Z
+- بصمة النص (SHA-256): `manual-verification-run`
 
 ## الملخص
 
@@ -14,7 +21,7 @@
 
 ## https://shokr-scan.pages.dev
 
-> **ZAP:** ⚠️ الأداة رجعت بكود 2 ومفيش ناتج (شوف لوج الـ run).
+> **ZAP:** ⚠️ الأداة رجعت بكود 0 ومفيش ناتج (شوف لوج الـ run).
 
 ### Nuclei
 
@@ -29,11 +36,11 @@
 - ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://shokr-scan.pages.dev`
   - الاختبار: `cloudflare`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
+  - الاختبار: `x-permitted-cross-domain-policies`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
   - الاختبار: `cross-origin-embedder-policy`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
   - الاختبار: `cross-origin-resource-policy`
-- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
-  - الاختبار: `x-permitted-cross-domain-policies`
 - ⚪ **Detect SSL Certificate Issuer** (معلومة) — `shokr-scan.pages.dev:443`
   - اتشاف: `Let's Encrypt`
 - ⚪ **SSL DNS Names** (معلومة) — `shokr-scan.pages.dev:443`
