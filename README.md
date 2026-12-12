@@ -87,6 +87,36 @@ A free Arabic-first website security scanner. Paste a URL and get a 0–100 scor
 
 **مهم:** النتيجة دي ملاحظات أدوات آلية. مفيش فيها أي محاولة دخول أو استغلال ثغرة، وأي حاجة مش ظاهرة فيها مش معناها إن الموقع سليم — الأدوات دي مش بديل عن مراجعة كود.
 
+## سطر الأوامر · CLI (Termux / Linux)
+
+نفس فحص الموقع، بس من التيرمنال على جهازك: `curl` و`dig` بس، مفيش تأكيد ملكية ومفيش حدود ومفيش أي بيانات بتتبعت لأي مكان.
+
+### التنصيب في Termux في أربع سطور
+
+```bash
+pkg update && pkg install curl dnsutils -y
+curl -LO https://raw.githubusercontent.com/ahmedshokr2/shokr-scan/main/cli/shokr-scan.sh
+chmod +x shokr-scan.sh
+./shokr-scan.sh https://example.com
+```
+
+### الاستخدام
+
+```bash
+./shokr-scan.sh https://example.com              # الفحص السريع
+./shokr-scan.sh example.com --deep               # + Nuclei وNikto (لو متسطبين)
+./shokr-scan.sh example.com --out ~/reports      # مكان ملفات النتيجة
+./shokr-scan.sh example.com --timeout 20         # مهلة كل طلب بالثواني
+```
+
+- بيطبع التقرير بالعربي في التيرمنال، وبيكتب ملف `<host>-<date>.json` و `<host>-<date>.md` جنبه.
+- الفحص السريع: HTTPS والتحويل، HSTS، CSP، منع التأطير، nosniff، Referrer-Policy، Permissions-Policy، خصائص الكوكيز، كشف `/.env` و`/.git/config` و`/wrangler.toml` و`/package.json`، عرض المجلدات، تسريب إصدار السيرفر، SPF و DMARC.
+- `--deep` بيستخدم Nuclei بنفس قوالب الكشف (من غير القوالب الهجومية أو الـ fuzzing) وNikto بـ `-Tuning 23b`. لو مش متسطبين بيطبع أوامر التنصيب بدل ما يفشل.
+- الردود 5xx وأخطاء Cloudflare (525 وغيرها) بتطلع «مقدرتش أوصل للموقع» من غير أي درجة، زي الموقع بالظبط.
+- لو الموقع على نطاق منصة مشتركة (pages.dev مثلًا) SPF و DMARC بيتعرضوا كـ «مش متحسبة» لأنها مش بتتظبط منك.
+
+> **الاستخدام مسؤوليتك:** الأداة دي للفحص على المواقع اللي بتملكها أو معاك تصريح مكتوب بفحصها. متشغلهاش على موقع حد تاني.
+
 ## البنية · Structure
 
 ```
@@ -99,6 +129,7 @@ local-test.mjs          اختبارات انحدار + تشغيل الفحص م
 .github/workflows/      Deep scan على GitHub Actions (Nuclei + Nikto + ZAP baseline)
 .github/scan-targets.json  قائمة المواقع اللي بتتفحص (مواقعك انت بس)
 scripts/                قراءة القائمة + توليد الملخص العربي
+cli/shokr-scan.sh       نفس الفحص من التيرمنال (Termux / Linux)
 ```
 
 ## التشغيل محليًا · Run locally
