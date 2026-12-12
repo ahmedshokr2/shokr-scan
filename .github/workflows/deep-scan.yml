@@ -59,12 +59,21 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq nikto jq unzip curl > /dev/null
-          VER=$(curl -s https://api.github.com/repos/projectdiscovery/nuclei/releases/latest | jq -r .tag_name | sed 's/^v//')
-          curl -sL -o nuclei.zip "https://github.com/projectdiscovery/nuclei/releases/download/v${VER}/nuclei_${VER}_linux_amd64.zip"
+          # Pinned on purpose: looking the version up through the GitHub API is
+          # rate limited on shared runners, and the empty version turned the
+          # download into a 404 that unzip could not read.
+          NUCLEI_VER=3.11.1
+          curl -fL --retry 3 -o nuclei.zip \
+            "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VER}/nuclei_${NUCLEI_VER}_linux_amd64.zip"
           unzip -o -q nuclei.zip nuclei
           sudo mv nuclei /usr/local/bin/nuclei
           nuclei -version
           nuclei -update-templates -silent || true
+          if [ "$(ls "$HOME/nuclei-templates" 2>/dev/null | wc -l)" -lt 2 ]; then
+            echo "templates missing, retrying"
+            nuclei -update-templates -silent || true
+          fi
+          ls "$HOME/nuclei-templates" | head -5
 
       - name: Nikto (read-only tuning)
         continue-on-error: true
