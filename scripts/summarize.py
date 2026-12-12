@@ -123,6 +123,19 @@ def read_zap(path):
     return alerts
 
 
+def read_sqlmap(path):
+    hits = []
+    if not os.path.exists(path):
+        return hits
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        for raw in fh:
+            line = raw.strip()
+            if re.search(r'(is vulnerable|Parameter:|injectable|Type: (boolean|time|UNION|error))', line, re.I):
+                if line not in hits:
+                    hits.append(line[:200])
+    return hits
+
+
 def sev_key(value):
     value = (value or '').lower()
     if value in ('informational', 'info'):
@@ -151,11 +164,19 @@ def main():
         nuclei = read_jsonl(os.path.join(folder, 'nuclei.jsonl'))
         nikto = read_nikto(os.path.join(folder, 'nikto.txt'))
         zap = read_zap(os.path.join(folder, 'zap', 'zap.json'))
+        sqlmap = read_sqlmap(os.path.join(folder, 'sqlmap.txt'))
+        mode = os.environ.get('SCAN_MODE', 'passive')
+        if mode == 'active':
+            # The active tier is about injection: keep XSS/SQLi alerts in the summary,
+            # the rest stays in the raw artifact.
+            zap = [z for z in zap if re.search(r'(cross site scripting|xss|sql ?injection|sqli)', z['name'] or '', re.I)]
         runs.append({
             'target': target,
             'nuclei': nuclei,
             'nikto': nikto,
             'zap': zap,
+            'sqlmap': sqlmap,
+            'mode': mode,
             'notes': [
                 ('Nuclei', status_note(read_status(folder, 'nuclei'), bool(nuclei))),
                 ('Nikto', status_note(read_status(folder, 'nikto'), bool(nikto))),
@@ -234,6 +255,12 @@ def main():
                 if z['desc']:
                     md.append('  - %s' % z['desc'])
             md.append('')
+        if run.get('sqlmap'):
+            md.append('### sqlmap (اللينكات اللي انت حددتها بس)')
+            md.append('')
+            for line in run['sqlmap'][:30]:
+                md.append('- %s' % line)
+            md.append('')
         if run['nikto']:
             md.append('### Nikto (ملاحظات)')
             md.append('')
@@ -280,6 +307,8 @@ def main():
                 'nuclei': run['nuclei'],
                 'nikto': run['nikto'],
                 'zap': run['zap'],
+                'sqlmap': run.get('sqlmap', []),
+                'mode': run.get('mode', 'passive'),
                 'notes': {tool: note for tool, note in run['notes'] if note},
             }
             for run in runs

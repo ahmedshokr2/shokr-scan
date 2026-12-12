@@ -51,6 +51,14 @@
       <input type="checkbox" id="deepDeclare">
       <span>أقر بأني مالك الموقع أو معايا تصريح مكتوب بفحصه</span>
     </label>
+    <label class="declare" for="deepActive">
+      <input type="checkbox" id="deepActive">
+      <span>فحص نشط (XSS و SQLi) — للمواقع اللي اتأكدت ملكيتها بس</span>
+    </label>
+    <div class="verifyBox" id="verifyBox">
+      <button id="verifyBtn" type="button">أكّد ملكية الموقع عشان تفتح الفحص النشط</button>
+      <div id="verifyOut"></div>
+    </div>
     <p class="deepNote" id="deepNote">الفحص العميق لأي موقع بشرط الإقرار فوق والكود. الفحص قراءة فقط: مفيش قوالب هجومية ولا تخمين كلمات سر ولا fuzzing. الإقرار بيتسجل مع التشغيل (الموقع + الوقت + بصمة النص).</p>
     <div id="deepStatus"></div>
   </section>

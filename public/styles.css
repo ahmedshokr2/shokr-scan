@@ -105,3 +105,8 @@
 
 .declare{display:flex;align-items:flex-start;gap:9px;margin-top:12px;font-size:13px;color:#d7e3f8;cursor:pointer;line-height:1.6}
 .declare input{margin-top:3px;width:18px;height:18px;accent-color:#5aa8ff;flex:0 0 auto}
+
+.verifyBox{margin-top:12px}
+.verifyBox button{width:100%;padding:11px;border-radius:10px;border:1px dashed #2b3d5e;background:#0e1727;color:#9fb4d8;font-family:inherit;font-size:13px;cursor:pointer}
+.verifyBox button.mini{width:auto;padding:8px 14px;border-style:solid;color:#0b1b2a;background:#7cc4ff;font-weight:700}
+.verifyBox code{background:#0b1424;border:1px solid var(--line);padding:1px 6px;border-radius:6px;direction:ltr;display:inline-block;font-size:12px;word-break:break-all}

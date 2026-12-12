@@ -8,8 +8,19 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'دومين واحد بس من القائمة (اختياري) / one target from the list (optional)'
+        description: 'الموقع المطلوب (اختياري) / one target (optional)'
         required: false
+        type: string
+      mode:
+        description: 'passive (افتراضي) أو active للمواقع اللي اتأكدت ملكيتها'
+        required: false
+        default: passive
+        type: choice
+        options: [passive, active]
+      sqlmap_urls:
+        description: 'لينكات محددة لـ sqlmap (بس في الوضع active، وعلى نفس الموقع)'
+        required: false
+        default: ''
         type: string
   schedule:
     # كل يوم اثنين 02:17 UTC = 04:17 بتوقيت القاهرة
@@ -117,6 +128,7 @@ jobs:
           cat out/nuclei.status
 
       - name: ZAP baseline (passive only)
+        if: inputs.mode != 'active'
         continue-on-error: true
         run: |
           set +e
@@ -130,6 +142,35 @@ jobs:
           echo "rc=$?" > out/zap.status
           ls -la out/zap
           cat out/zap.status
+
+      - name: ZAP active scan (low strength, time-capped)
+        if: inputs.mode == 'active'
+        continue-on-error: true
+        run: |
+          set +e
+          chmod -R a+rwx out/zap
+          timeout 1200 docker run --rm -v "$PWD/out/zap:/zap/wrk:rw" \
+            docker.io/zaproxy/zap-stable \
+            /zap/zap-full-scan.py -t "${{ matrix.target }}" -J zap.json -w zap.md \
+            -T 12 -m 3 -I \
+            -z "-config scanner.strength=LOW -config scanner.threshold=LOW -config scanner.maxRuleDurationInMins=1"
+          echo "rc=$?" > out/zap.status
+          cat out/zap.status
+
+      - name: sqlmap (only the URLs you listed, level 1 risk 1)
+        if: inputs.mode == 'active' && inputs.sqlmap_urls != ''
+        continue-on-error: true
+        run: |
+          set +e
+          sudo apt-get install -y -qq sqlmap > /dev/null
+          : > out/sqlmap.txt
+          IFS=',' read -ra URLS <<< "${{ inputs.sqlmap_urls }}"
+          for u in "${URLS[@]}"; do
+            echo "== $u" >> out/sqlmap.txt
+            timeout 300 sqlmap -u "$u" --level=1 --risk=1 --batch --flush-session --output-dir=out/sqlmap >> out/sqlmap.txt 2>&1
+            echo "rc=$?" >> out/sqlmap.txt
+          done
+          tail -40 out/sqlmap.txt
 
       - name: Upload raw output
         if: always()
@@ -158,6 +199,7 @@ jobs:
           DECLARED_HASH: ${{ inputs.declared_hash }}
           DECLARED_TEXT: ${{ inputs.declared_text }}
           DECLARED_TARGET: ${{ inputs.target }}
+          SCAN_MODE: ${{ inputs.mode }}
         run: python3 scripts/summarize.py artifacts scan-results
       - name: Commit the summary
         run: |

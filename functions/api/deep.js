@@ -3,6 +3,7 @@
 // explicit authorization declaration, which is recorded with the run.
 import { REPO, WORKFLOW, MAX_DEEP_PER_HOUR, normalizeTarget, json, sameCode, gh, bump } from '../_lib/config.js';
 import { assertPublicHost } from '../_lib/netguard.js';
+import { readVerified } from './verify.js';
 
 export const DECLARATION_TEXT = 'أقر بأني مالك الموقع أو معايا تصريح مكتوب بفحصه';
 
@@ -38,6 +39,31 @@ export async function onRequestPost({ request, env }) {
   if (!target) return json({ error: 'اللينك مش مفهوم. اكتبه بالشكل ده: https://example.com' }, 400);
 
   const parsed = new URL(target);
+  const mode = body.mode === 'active' ? 'active' : 'passive';
+
+  // Active testing is only for a host whose ownership was proven first.
+  if (mode === 'active') {
+    const verified = (await readVerified(env)).domains || {};
+    if (!verified[parsed.hostname]) {
+      return json({
+        error: 'الفحص النشط للمواقع اللي اتأكدت ملكيتها بس. أكّد ملكية ' + parsed.hostname + ' الأول.',
+        verify: { host: parsed.hostname },
+      }, 403);
+    }
+  }
+
+  const sqlmapUrls = String(body.sqlmapUrls || '')
+    .split(/[\n,]+/).map((x) => x.trim()).filter(Boolean);
+  for (const u of sqlmapUrls) {
+    try {
+      const parsedUrl = new URL(u);
+      if (parsedUrl.hostname !== parsed.hostname) {
+        return json({ error: 'لينكات sqlmap لازم تكون على نفس الموقع: ' + parsed.hostname }, 400);
+      }
+    } catch (e) {
+      return json({ error: 'لينك sqlmap مش مفهوم: ' + u }, 400);
+    }
+  }
   const port = parsed.port ? Number(parsed.port) : (parsed.protocol === 'https:' ? 443 : 80);
   if (port !== 80 && port !== 443) {
     return json({ error: 'الفحص العميق على البورتات 80 و443 بس.' }, 400);
@@ -80,6 +106,8 @@ export async function onRequestPost({ request, env }) {
       ref: 'main',
       inputs: {
         target,
+        mode,
+        sqlmap_urls: sqlmapUrls.join(','),
         declared_at: declaredAt,
         declared_hash: declaredHash,
         declared_text: DECLARATION_TEXT,
@@ -96,6 +124,7 @@ export async function onRequestPost({ request, env }) {
   return json({
     ok: true,
     target,
+    mode,
     since,
     declaration: { text: DECLARATION_TEXT, host: parsed.hostname, at: declaredAt, hash: declaredHash },
     message: 'الفحص العميق اتبعت لـ GitHub.',

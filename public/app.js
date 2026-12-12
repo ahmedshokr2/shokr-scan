@@ -145,6 +145,9 @@ function render(d) {
 const deepBtn = document.getElementById('deepBtn');
 const deepCode = document.getElementById('deepCode');
 const deepDeclare = document.getElementById('deepDeclare');
+const deepActive = document.getElementById('deepActive');
+const verifyBtn = document.getElementById('verifyBtn');
+const verifyOut = document.getElementById('verifyOut');
 const deepStatus = document.getElementById('deepStatus');
 let deepPoll = null;
 let deepTimer = null;
@@ -269,7 +272,11 @@ if (deepBtn) {
       const res = await fetch('/api/deep', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ url, code, declaration: { accepted: true } }),
+        body: JSON.stringify({
+          url, code,
+          mode: (deepActive && deepActive.checked) ? 'active' : 'passive',
+          declaration: { accepted: true },
+        }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || d.error) {
@@ -292,5 +299,55 @@ if (deepBtn) {
       deepNote('مش قادر أوصل للسيرفر. جرب تاني.');
       deepBtn.disabled = false;
     }
+  });
+}
+
+/* ---------- تأكيد ملكية الموقع (للفحص النشط) ---------- */
+if (verifyBtn) {
+  verifyBtn.addEventListener('click', async () => {
+    const url = input.value.trim();
+    const code = deepCode.value.trim();
+    if (!url || !code) { verifyOut.innerHTML = '<p class="deepNote">اكتب اللينك والكود فوق الأول.</p>'; return; }
+    verifyBtn.disabled = true;
+    verifyOut.innerHTML = '<p class="deepNote">بجهز التوكين…</p>';
+    try {
+      const res = await fetch('/api/verify?url=' + encodeURIComponent(url) + '&code=' + encodeURIComponent(code));
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || d.error) {
+        verifyOut.innerHTML = '<p class="msg err" style="display:block">' + esc(d.error || 'مش قادر.') + '</p>';
+        verifyBtn.disabled = false;
+        return;
+      }
+      verifyOut.innerHTML =
+        '<div class="item low" style="margin-top:10px">'
+        + '<div class="itemTitle">إثبات ملكية ' + esc(d.host) + '</div>'
+        + '<p class="obs"><b>طريقة ١ — سجل DNS</b>ضيف سجل TXT اسمه <code>_shokrscan.' + esc(d.host) + '</code> وقيمته:<br><code>' + esc(d.token) + '</code></p>'
+        + '<p class="obs"><b>طريقة ٢ — ملف</b>حط الملف <code>' + esc(d.methods.file.path) + '</code> في جذر الموقع، ومحتواه:<br><code>' + esc(d.token) + '</code></p>'
+        + (d.verified ? '<p class="partial">الموقع متأكد ملكيته بالفعل.</p>' : '')
+        + '<p class="fix"><button type="button" id="verifyCheck" class="mini">تحققت، افحص دلوقتي</button></p>'
+        + '</div>';
+      const btn2 = document.getElementById('verifyCheck');
+      if (btn2) btn2.addEventListener('click', async () => {
+        btn2.disabled = true;
+        verifyOut.querySelectorAll('.deepNote').forEach((n) => n.remove());
+        const r2 = await fetch('/api/verify', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url, code }),
+        });
+        const d2 = await r2.json().catch(() => ({}));
+        if (d2.verified) {
+          verifyOut.innerHTML = '<p class="partial">✅ اتأكدت ملكية ' + esc(d2.host) + ' واتسجلت. دلوقتي تقدر تشغّل الفحص النشط.</p>';
+          if (deepActive) deepActive.checked = true;
+        } else {
+          verifyOut.innerHTML = '<p class="msg err" style="display:block">لسه مالقيتش التوكين. '
+            + (d2.methods ? 'DNS: ' + esc(d2.methods.txt.detail) + ' · الملف: ' + esc(d2.methods.file.detail) : '')
+            + '</p>';
+        }
+        verifyBtn.disabled = false;
+      });
+    } catch (e) {
+      verifyOut.innerHTML = '<p class="msg err" style="display:block">مش قادر أوصل للسيرفر.</p>';
+    }
+    verifyBtn.disabled = false;
   });
 }
