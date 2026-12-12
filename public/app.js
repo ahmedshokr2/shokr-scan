@@ -35,6 +35,12 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify({ url }),
     });
     const data = await res.json().catch(() => ({}));
+    if (data.ok === false) {
+      msg.className = 'msg';
+      msg.style.display = 'none';
+      renderUnreachable(data);
+      return;
+    }
     if (!res.ok || data.error) {
       msg.className = 'msg err';
       msg.textContent = data.error || 'حصلت مشكلة في الفحص. جرب تاني.';
@@ -74,6 +80,21 @@ function itemHtml(f) {
     + '</div>';
 }
 
+function renderUnreachable(d) {
+  const statusTag = d.status ? '<span class="tag crit">HTTP ' + d.status + '</span>' : '';
+  let html = '<div class="card unreachable">'
+    + '<div class="itemHead"><div class="itemTitle" style="font-size:18px">' + esc(d.title || 'مقدرتش أوصل للموقع') + '</div>' + statusTag + '</div>'
+    + (d.finalUrl ? '<div class="target">' + esc(d.finalUrl) + '</div>' : '')
+    + '<p class="summary">' + esc(d.detail || '') + '</p>'
+    + (d.meaning ? '<p class="obs"><b>معنى الكود</b>' + esc(d.meaning) + '</p>' : '')
+    + '<p class="why"><b>ليه مفيش تقرير</b>مفيش صفحة حقيقية رجعت من الموقع، فأي هيدر أو كوكي كنا هنقيسه هيبقى تخمين من صفحة خطأ. الأداة مش بتطلع نتيجة في الحالة دي.</p>'
+    + '<p class="fix"><b>تعمل إيه</b>جرب تاني بعد شوية، واتأكد إن الموقع بيفتح عندك في المتصفح. لو الموقع بتاعك، المشكلة دي في السيرفر أو في شهادة الأمان — تتصلح من الاستضافة.</p>'
+    + '</div>';
+  result.innerHTML = html;
+  result.hidden = false;
+  result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function render(d) {
   const crit = d.findings.filter((f) => f.severity === 'critical' || f.severity === 'high');
   const rest = d.findings.filter((f) => f.severity !== 'critical' && f.severity !== 'high');
@@ -81,7 +102,7 @@ function render(d) {
 
   let html = '<div class="card">'
     + '<div class="scoreRow">' + ring(d.score)
-    + '<div class="scoreMeta"><div class="grade">التقدير <b>' + esc(d.grade) + '</b> — ' + esc(gradeText) + '</div>'
+    + '<div class="scoreMeta"><div class="grade">التقدير <b>' + esc(d.grade) + '</b> — ' + esc(gradeText) + (d.partial ? ' <span class="tag med">تقييم جزئي</span>' : '') + '</div>'
     + '<div class="target">' + esc(d.finalUrl) + '</div></div></div>'
     + '<p class="summary">' + esc(d.summary) + '</p>'
     + '<div class="meta"><span>HTTP ' + d.status + '</span><span>' + d.findings.length + ' ملاحظة</span>'
@@ -90,6 +111,7 @@ function render(d) {
   if (d.redirects && d.redirects.length) {
     html += '<div class="meta"><span>تحويلات: ' + d.redirects.map(esc).join(' ← ') + '</span></div>';
   }
+  if (d.partialNote) html += '<p class="partial">' + esc(d.partialNote) + '</p>';
   html += '</div>';
 
   if (crit.length) {

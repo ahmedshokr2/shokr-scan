@@ -20,6 +20,42 @@ const V4_BLOCKS = [
   ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
 ];
 
+// Cloudflare error pages are not origin responses: no content, nothing to measure.
+const CF_ERROR_MEANINGS = {
+  520: 'الرد اللي رجع من السيرفر غير معروف.',
+  521: 'السيرفر رافض الاتصال.',
+  522: 'انتهت مهلة الاتصال بالسيرفر.',
+  523: 'السيرفر الأصلي مش متاح.',
+  524: 'السيرفر أخد وقت أطول من المسموح للرد.',
+  525: 'فشل تبادل SSL/TLS بين الشبكة والسيرفر الأصلي.',
+  526: 'شهادة SSL بين الشبكة والسيرفر غير صالحة.',
+  527: 'خطأ في اتصال الشبكة بالسيرفر.',
+  530: 'خطأ في DNS أو في الاتصال بالسيرفر الأصلي.',
+};
+
+// Test-only escape hatch for local-test.mjs. Never set in a deployed request.
+function testMode() {
+  return typeof globalThis !== 'undefined' && globalThis.__SHOKR_SCAN_TEST__ === true;
+}
+
+// A challenge / block page served with 200 is still not the site.
+function detectWall(headers, html) {
+  const mitigated = String(headers['cf-mitigated'] || '').toLowerCase();
+  if (mitigated === 'challenge') return 'الموقع رد بتحدي حماية (Cloudflare challenge) بدل الصفحة نفسها.';
+  const title = ((html || '').match(/<title[^>]*>([^<]{0,160})<\/title>/i) || [])[1] || '';
+  const t = title.trim();
+  if (/^just a moment/i.test(t)) return 'الموقع رد بصفحة انتظار ("Just a moment…") بدل الصفحة نفسها.';
+  if (/^attention required/i.test(t)) return 'الموقع رد بصفحة حجب من Cloudflare بدل الصفحة نفسها.';
+  if (/^access denied/i.test(t) && /cloudflare/i.test(t + (headers['server'] || ''))) return 'الموقع رد بصفحة منع وصول من Cloudflare بدل الصفحة نفسها.';
+  return null;
+}
+
+function classifyStatus(status) {
+  if (CF_ERROR_MEANINGS[status]) return { ok: false, kind: 'origin', status, meaning: CF_ERROR_MEANINGS[status] };
+  if (status >= 500) return { ok: false, kind: 'origin', status, meaning: 'السيرفر رد بخطأ داخلي، فمفيش صفحة حقيقية اتقرأت.' };
+  return { ok: true };
+}
+
 function ipv4ToInt(ip) {
   const parts = ip.split('.');
   if (parts.length !== 4) return null;
@@ -83,15 +119,16 @@ function dnsAnswers(data, wanted) {
 
 // Returns { ok:true, addresses:[...] } or { ok:false, reason }
 async function assertPublicHost(hostname) {
+  if (testMode()) return { ok: true, addresses: ['test'] };
   const host = hostname.toLowerCase().replace(/\.$/, '');
-  if (!host) return { ok: false, reason: 'الرابط مالوش اسم نطاق واضح.' };
+  if (!host) return { ok: false, code: 'dns', reason: 'الرابط مالوش اسم نطاق واضح.' };
   if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') ||
       host.endsWith('.internal') || host.endsWith('.home.arpa') || host === 'metadata.google.internal') {
-    return { ok: false, reason: 'العنوان ده داخلي (localhost أو شبكة محلية) ومش مسموح بفحصه.' };
+    return { ok: false, code: 'private', reason: 'العنوان ده داخلي (localhost أو شبكة محلية) ومش مسموح بفحصه.' };
   }
   if (isIpLiteral(host)) {
     if (host.includes(':') ? isPrivateV6(host) : isPrivateV4(host)) {
-      return { ok: false, reason: 'العنوان IP داخلي أو محجوز، والأداة مش بتفحص عناوين الشبكات الداخلية.' };
+      return { ok: false, code: 'private', reason: 'العنوان IP داخلي أو محجوز، والأداة مش بتفحص عناوين الشبكات الداخلية.' };
     }
     return { ok: true, addresses: [host] };
   }
@@ -100,11 +137,11 @@ async function assertPublicHost(hostname) {
   const v6 = dnsAnswers(aaaa, 28);
   const addresses = v4.concat(v6);
   if (addresses.length === 0) {
-    return { ok: false, reason: 'مش قادر أحل اسم النطاق ده لعنوان IP. اتأكد إن الاسم مكتوب صح وإن الموقع شغال.' };
+    return { ok: false, code: 'dns', reason: 'مش قادر أحل اسم النطاق ده لعنوان IP. اتأكد إن الاسم مكتوب صح وإن الموقع شغال.' };
   }
   for (const addr of addresses) {
     const bad = addr.includes(':') ? isPrivateV6(addr) : isPrivateV4(addr);
-    if (bad) return { ok: false, reason: 'اسم النطاق ده بيشاور على عنوان داخلي أو محجوز، والفحص اتمنع.' };
+    if (bad) return { ok: false, code: 'private', reason: 'اسم النطاق ده بيشاور على عنوان داخلي أو محجوز، والفحص اتمنع.' };
   }
   return { ok: true, addresses };
 }
@@ -205,7 +242,7 @@ function normalizeInput(input) {
     return { error: 'شيل اسم المستخدم والباسورد من اللينك قبل الفحص.' };
   }
   const port = url.port ? Number(url.port) : (url.protocol === 'https:' ? 443 : 80);
-  if (port !== 80 && port !== 443) {
+  if (!testMode() && port !== 80 && port !== 443) {
     return { error: 'الأداة مش بتفحص بورتات غير 80 و443، عشان ميبقاش فيه فحص بورتات.' };
   }
   url.hash = '';
@@ -532,22 +569,83 @@ export async function onRequestPost({ request, env }) {
 
   const target = norm.url;
   const guard = await assertPublicHost(new URL(target).hostname);
-  if (!guard.ok) return json({ error: guard.reason }, 400);
+  if (!guard.ok) {
+    if (guard.code === 'dns') {
+      return json({
+        ok: false, kind: 'dns', target,
+        title: 'مش لاقي الموقع',
+        detail: guard.reason,
+        meaning: 'الاسم مش بيتحول لعنوان IP، يعني إما الاسم غلط أو النطاق مش مسجّل أو DNS واقع.',
+      });
+    }
+    return json({ error: guard.reason }, 400);
+  }
 
   let hop;
   try {
     hop = await followTarget(target);
   } catch (e) {
-    return json({ error: 'الموقع مش بيرد. جرب تاني أو اتأكد إنه شغال.' }, 502);
+    const name = String((e && e.name) || '');
+    const msg = String((e && e.message) || e || '');
+    const isTimeout = /timeout|abort/i.test(name + ' ' + msg);
+    const isTls = /cert|ssl|tls|handshake|self.signed/i.test(msg);
+    const kind = isTimeout ? 'timeout' : isTls ? 'tls' : 'network';
+    return json({
+      ok: false, kind, target,
+      title: isTimeout ? 'الموقع مش بيرد في الوقت المسموح'
+        : isTls ? 'فيه مشكلة في شهادة الأمان (SSL/TLS)'
+        : 'مش قادر أوصل للموقع',
+      detail: isTimeout
+        ? 'استنيت ١٢ ثانية ومفيش رد. الموقع ممكن يكون واقع أو بطيء جدًا.'
+        : isTls
+          ? 'الاتصال المشفّر فشل قبل أي محتوى: شهادة غير صالحة أو مش مطابقة للنطاق أو مشكلة في الترتيب بين السيرفر والشبكة.'
+          : 'الاتصال اتقطع قبل أي رد من السيرفر.',
+      meaning: isTimeout ? 'مفيش صفحة رجعت، فمفيش حاجة تتقاس.'
+        : isTls ? 'من غير اتصال مشفّر سليم مفيش محتوى، ومفيش تقرير.'
+        : 'مفيش استجابة، فمفيش حاجة تتقاس.',
+    });
   }
-  if (hop.error) return json({ error: hop.error }, 400);
+  if (hop.error) {
+    return json({
+      ok: false, kind: 'dns', target,
+      title: 'مش لاقي الموقع',
+      detail: hop.error,
+      meaning: 'الاسم مش بيتحول لعنوان صالح، فمفيش محتوى يتقاس.',
+    });
+  }
   const res = hop.res;
-  if (!res) return json({ error: 'مفيش رد من الموقع.' }, 502);
+  if (!res) {
+    return json({ ok: false, kind: 'network', target, title: 'مفيش رد من الموقع', detail: 'الطلب خلص من غير أي استجابة.', meaning: 'مفيش محتوى، فمفيش تقرير.' });
+  }
 
+  const verdict = classifyStatus(res.status);
+  if (!verdict.ok) {
+    try { await res.body?.cancel(); } catch (e) {}
+    const host = new URL(hop.finalUrl).hostname;
+    return json({
+      ok: false, kind: verdict.kind, status: res.status, target, finalUrl: hop.finalUrl,
+      title: 'مقدرتش أوصل للموقع',
+      detail: 'الموقع رد بـ HTTP ' + res.status + ' من ' + host + '، والكود ده معناه إن مفيش صفحة حقيقية رجعت من السيرفر.',
+      meaning: verdict.meaning,
+      server: res.headers.get('server') || null,
+    });
+  }
+
+  const partial = res.status >= 400 && res.status < 500;
   const headers = headerMap(res.headers);
   const setCookies = getCookies(res.headers);
   let html = '';
   try { html = await readCapped(res, BODY_CAP); } catch (e) { html = ''; }
+
+  const wall = detectWall(headers, html);
+  if (wall) {
+    return json({
+      ok: false, kind: 'wall', status: res.status, target, finalUrl: hop.finalUrl,
+      title: 'الموقع حجب الفحص',
+      detail: wall,
+      meaning: 'الصفحة اللي رجعت مش صفحة الموقع، فهيدرزها وكوكيزها مش بتاعة الموقع ومش بتتقاس.',
+    });
+  }
 
   const finalUrl = hop.finalUrl;
   const origin = new URL(finalUrl).origin;
@@ -616,6 +714,11 @@ export async function onRequestPost({ request, env }) {
     }));
 
   return json({
+    ok: true,
+    partial,
+    partialNote: partial
+      ? 'الموقع رد بـ HTTP ' + res.status + ' — ده رد حقيقي من السيرفر، والهيدرز والكوكيز اللي تحت اتقرأت منه فعلًا. بس الرد نفسه ممكن يكون صفحة حجب أو صفحة مش موجودة، فالنتيجة دي مش تقييم كامل للموقع.'
+      : null,
     target,
     finalUrl,
     host,
