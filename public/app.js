@@ -223,6 +223,15 @@ function renderDeep(data) {
         + '</div>';
     }).join('');
   }
+  const other = (r.zap_other || []);
+  if (other.length) {
+    html += '<details><summary>تنبيهات تانية من الفحص النشط (مش XSS/SQLi) (' + other.length + ')</summary><ul>'
+      + other.map((z) => '<li><b>' + esc(z.name) + '</b> — ' + esc(z.risk || '') + (z.uris && z.uris[0] ? ' · ' + esc(z.uris[0]) : '') + '</li>').join('')
+      + '</ul></details>';
+  }
+  if (r.mode === 'active' && !(r.zap || []).length) {
+    html += '<div class="card">الفحص النشط خلص ومفيش نتايج XSS أو SQLi على الصفحات اللي اتفحصت. ده مش دليل قاطع إن الموقع سليم.</div>';
+  }
   if (!groups.some((g) => g[1].length)) {
     html += '<div class="card">الأدوات التلاتة مالقيتش حاجة في التشغيل ده. ده مش دليل إن الموقع سليم.</div>';
   }

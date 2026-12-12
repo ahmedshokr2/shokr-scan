@@ -166,15 +166,21 @@ def main():
         zap = read_zap(os.path.join(folder, 'zap', 'zap.json'))
         sqlmap = read_sqlmap(os.path.join(folder, 'sqlmap.txt'))
         mode = os.environ.get('SCAN_MODE', 'passive')
+        zap_all = list(zap)
+        zap_other = []
         if mode == 'active':
-            # The active tier is about injection: keep XSS/SQLi alerts in the summary,
-            # the rest stays in the raw artifact.
-            zap = [z for z in zap if re.search(r'(cross site scripting|xss|sql ?injection|sqli)', z['name'] or '', re.I)]
+            # The active tier is about injection: XSS/SQLi alerts are the findings,
+            # the rest is kept separately instead of being thrown away.
+            is_injection = lambda z: re.search(r'(cross site scripting|xss|sql ?injection|sqli)', z['name'] or '', re.I)
+            zap = [z for z in zap_all if is_injection(z)]
+            zap_other = [z for z in zap_all if not is_injection(z)]
         runs.append({
             'target': target,
             'nuclei': nuclei,
             'nikto': nikto,
             'zap': zap,
+            'zap_other': zap_other,
+            'zap_total': len(zap_all),
             'sqlmap': sqlmap,
             'mode': mode,
             'notes': [
@@ -307,6 +313,8 @@ def main():
                 'nuclei': run['nuclei'],
                 'nikto': run['nikto'],
                 'zap': run['zap'],
+                'zap_other': run.get('zap_other', []),
+                'zap_total': run.get('zap_total', len(run['zap'])),
                 'sqlmap': run.get('sqlmap', []),
                 'mode': run.get('mode', 'passive'),
                 'notes': {tool: note for tool, note in run['notes'] if note},

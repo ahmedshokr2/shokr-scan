@@ -225,5 +225,7 @@ jobs:
             echo "No changes in scan-results"
           else
             git commit -m "Deep scan results: $(date -u +%Y-%m-%d)"
-            git push
+            # The site writes scan-results/verified-domains.json too, so retry
+            # once on top of whatever landed in the meantime.
+            git push || { git pull --rebase --autostash origin main && git push; }
           fi
