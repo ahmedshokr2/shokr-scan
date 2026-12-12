@@ -7,14 +7,22 @@ export const WORKFLOW = 'deep-scan.yml';
 export const BRANCH = 'main';
 export const SUMMARY_PATH = 'scan-results/last-run.json';
 
-export const ALLOWED_TARGETS = [
+// His own sites: they are listed in .github/scan-targets.json, so they skip the
+// ownership check and can run the active tier directly.
+export const OWNER_TARGETS = [
   'https://lecture-ai-ehf.pages.dev',
   'https://shokr-scan.pages.dev',
   'https://shokr-store.pages.dev',
   'https://shokr-tracker.vercel.app',
 ];
 
+export const ALLOWED_TARGETS = OWNER_TARGETS;
+
 export const MAX_DEEP_PER_HOUR = 3;
+
+export function isOwnerTarget(target) {
+  return OWNER_TARGETS.includes(target);
+}
 
 export function normalizeTarget(raw) {
   let value = String(raw || '').trim();

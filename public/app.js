@@ -146,6 +146,7 @@ const deepBtn = document.getElementById('deepBtn');
 const deepCode = document.getElementById('deepCode');
 const deepDeclare = document.getElementById('deepDeclare');
 const deepActive = document.getElementById('deepActive');
+const verifyBox = document.getElementById('verifyBox');
 const verifyBtn = document.getElementById('verifyBtn');
 const verifyOut = document.getElementById('verifyOut');
 const deepStatus = document.getElementById('deepStatus');
@@ -310,6 +311,36 @@ if (deepBtn) {
     }
   });
 }
+
+/* ---------- مواقعك: من غير تأكيد ملكية ---------- */
+let ownerTargets = [];
+(async () => {
+  try {
+    const res = await fetch('/api/deep');
+    const d = await res.json().catch(() => ({}));
+    ownerTargets = d.ownerTargets || [];
+    syncVerifyBox();
+  } catch (e) { /* ignore */ }
+})();
+
+function currentTarget() {
+  const raw = (input.value || '').trim();
+  if (!raw) return '';
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw);
+    const path = u.pathname === '/' ? '' : u.pathname.replace(/\/$/, '');
+    return u.protocol + '//' + u.host.toLowerCase() + path;
+  } catch (e) { return ''; }
+}
+
+function syncVerifyBox() {
+  if (!verifyBox) return;
+  const mine = ownerTargets.includes(currentTarget());
+  verifyBox.hidden = mine;
+  if (mine && deepActive) deepActive.checked = true;
+}
+
+if (input) input.addEventListener('input', syncVerifyBox);
 
 /* ---------- تأكيد ملكية الموقع (للفحص النشط) ---------- */
 if (verifyBtn) {

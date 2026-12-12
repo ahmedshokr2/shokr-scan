@@ -1,7 +1,7 @@
 // Starts a deep scan: dispatches the GitHub Actions workflow for one target.
 // Any public site can be deep-scanned, but only with the owner's code and an
 // explicit authorization declaration, which is recorded with the run.
-import { REPO, WORKFLOW, MAX_DEEP_PER_HOUR, normalizeTarget, json, sameCode, gh, bump } from '../_lib/config.js';
+import { REPO, WORKFLOW, MAX_DEEP_PER_HOUR, OWNER_TARGETS, isOwnerTarget, normalizeTarget, json, sameCode, gh, bump } from '../_lib/config.js';
 import { assertPublicHost } from '../_lib/netguard.js';
 import { readVerified } from './verify.js';
 
@@ -13,7 +13,7 @@ async function sha256(text) {
 }
 
 export async function onRequestGet() {
-  return json({ declaration: DECLARATION_TEXT, maxPerHour: MAX_DEEP_PER_HOUR });
+  return json({ declaration: DECLARATION_TEXT, maxPerHour: MAX_DEEP_PER_HOUR, ownerTargets: OWNER_TARGETS });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -41,8 +41,8 @@ export async function onRequestPost({ request, env }) {
   const parsed = new URL(target);
   const mode = body.mode === 'active' ? 'active' : 'passive';
 
-  // Active testing is only for a host whose ownership was proven first.
-  if (mode === 'active') {
+  // Active testing needs proof of ownership, except on his own listed sites.
+  if (mode === 'active' && !isOwnerTarget(target)) {
     const verified = (await readVerified(env)).domains || {};
     if (!verified[parsed.hostname]) {
       return json({
