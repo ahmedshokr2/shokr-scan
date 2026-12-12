@@ -1,4 +1,4 @@
-# نتيجة الفحص العميق — 2026-12-12 15:23 UTC
+# نتيجة الفحص العميق — 2026-12-12 15:30 UTC
 
 فحص آلي (Nuclei + Nikto + ZAP baseline) على المواقع المسجّلة في `.github/scan-targets.json`. كل الأدوات قراءة فقط: مفيش قوالب هجومية، ولا تخمين كلمات سر، ولا fuzzing، ولا استغلال ثغرة.
 
@@ -8,19 +8,43 @@
 
 | الموقع | Nuclei | Nikto | ZAP |
 |---|---|---|---|
-| https://shokr-scan.pages.dev | مفيش | 0 | ماشتغلتش |
+| https://shokr-scan.pages.dev | معلومة 11 | 2 | ماشتغلتش |
 
-الإجمالي: 0 خطير، 0 عالي، 0 متوسط، 0 بسيط، 0 معلومة.
+الإجمالي: 0 خطير، 0 عالي، 0 متوسط، 0 بسيط، 13 معلومة.
 
 ## https://shokr-scan.pages.dev
 
-> **Nuclei:** ⚠️ الأداة ماشتغلتش في التشغيل ده (مفيش ناتج خالص).
+> **ZAP:** ⚠️ الأداة رجعت بكود 2 ومفيش ناتج (شوف لوج الـ run).
 
-> **Nikto:** ⚠️ الأداة ماشتغلتش في التشغيل ده (مفيش ناتج خالص).
+### Nuclei
 
-> **ZAP:** ⚠️ الأداة ماشتغلتش في التشغيل ده (مفيش ناتج خالص).
+- ⚪ **DNS WAF Detection** (معلومة) — `shokr-scan.pages.dev`
+  - الاختبار: `cloudflare`
+- ⚪ **WAF Detection** (معلومة) — `https://shokr-scan.pages.dev`
+  - الاختبار: `cloudflare`
+- ⚪ **TLS Version - Detect** (معلومة) — `shokr-scan.pages.dev:443`
+  - اتشاف: `tls12`
+- ⚪ **TLS Version - Detect** (معلومة) — `shokr-scan.pages.dev:443`
+  - اتشاف: `tls13`
+- ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://shokr-scan.pages.dev`
+  - الاختبار: `cloudflare`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
+  - الاختبار: `cross-origin-embedder-policy`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
+  - الاختبار: `cross-origin-resource-policy`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
+  - الاختبار: `x-permitted-cross-domain-policies`
+- ⚪ **Detect SSL Certificate Issuer** (معلومة) — `shokr-scan.pages.dev:443`
+  - اتشاف: `Let's Encrypt`
+- ⚪ **SSL DNS Names** (معلومة) — `shokr-scan.pages.dev:443`
+  - اتشاف: `*.shokr-scan.pages.dev`، `shokr-scan.pages.dev`
+- ⚪ **Wildcard TLS Certificate** (معلومة) — `shokr-scan.pages.dev:443`
+  - اتشاف: `CN: shokr-scan.pages.dev`، ` SAN: [*.shokr-scan.pages.dev shokr-scan.pages.dev]`
 
-مفيش أي ناتج من التلات أدوات في التشغيل ده. ده مش دليل إن الموقع سليم — شوف لوج الـ run.
+### Nikto (ملاحظات)
+
+- GET /: The anti-clickjacking X-Frame-Options header is not present.
+- GET /: Uncommon header 'cf-ray' found, with contents: -
 
 ---
 ملفات JSON الخام لكل تشغيل موجودة في الـ artifacts بتاعة الـ workflow.
