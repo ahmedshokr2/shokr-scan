@@ -102,26 +102,14 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          # ghcr.io pulls are denied for anonymous runners, so run the official
-          # release tarball directly. The version is pinned: the GitHub API is
-          # rate limited on shared runners and a failed lookup silently broke
-          # this step on the first run.
-          ZAP_VER=2.17.1
-          curl -fL --retry 3 -o zap.tar.gz \
-            "https://github.com/zaproxy/zaproxy/releases/download/v${ZAP_VER}/ZAP_${ZAP_VER}_Linux.tar.gz"
-          DL=$?
-          echo "download rc=$DL"
-          if [ "$DL" -eq 0 ]; then
-            tar xzf zap.tar.gz
-            ZAP_DIR=$(dirname "$(find . -maxdepth 2 -name zap-baseline.py | head -1)")
-            echo "zap dir=$ZAP_DIR"
-            chmod -R a+rwx out/zap "$ZAP_DIR" || true
-            timeout 900 python3 "$ZAP_DIR/zap-baseline.py" -t "${{ matrix.target }}" \
-              -J out/zap/zap.json -w out/zap/zap.md -m 3 -I -d 1
-            echo "rc=$?" > out/zap.status
-          else
-            echo "rc=$DL" > out/zap.status
-          fi
+          # The Linux release tarball ships the core only (no zap-baseline.py) and
+          # ghcr.io pulls are denied for anonymous runners, so use the public
+          # Docker Hub image, which carries the baseline script at /zap.
+          chmod -R a+rwx out/zap
+          timeout 900 docker run --rm -v "$PWD/out/zap:/zap/wrk:rw" \
+            docker.io/zaproxy/zap-stable \
+            /zap/zap-baseline.py -t "${{ matrix.target }}" -J zap.json -w zap.md -m 3 -I -d 1
+          echo "rc=$?" > out/zap.status
           ls -la out/zap
           cat out/zap.status
 
