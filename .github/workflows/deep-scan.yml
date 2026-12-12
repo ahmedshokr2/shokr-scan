@@ -22,6 +22,21 @@ on:
         required: false
         default: ''
         type: string
+      declared_at:
+        description: 'وقت الإقرار (من الموقع)'
+        required: false
+        default: ''
+        type: string
+      declared_hash:
+        description: 'بصمة نص الإقرار (SHA-256)'
+        required: false
+        default: ''
+        type: string
+      declared_text:
+        description: 'نص الإقرار اللي اتقبل'
+        required: false
+        default: ''
+        type: string
   schedule:
     # كل يوم اثنين 02:17 UTC = 04:17 بتوقيت القاهرة
     - cron: '17 2 * * 1'
