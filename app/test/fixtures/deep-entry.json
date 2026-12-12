@@ -1,0 +1,184 @@
+{
+  "target": "https://shokr-scan.pages.dev",
+  "run_id": "48996454326",
+  "declaration": {
+    "target": "https://shokr-scan.pages.dev",
+    "text": "أقر بأني مالك الموقع أو معايا تصريح مكتوب بفحصه",
+    "at": "2026-12-12T16:16:03.027Z",
+    "hash": "07fa7ef6da7d52addb49c224dbde07d2b23bae49cb269cb1bfedccbb177c821b"
+  },
+  "nuclei": [
+    {
+      "name": "DNS WAF Detection",
+      "severity": "info",
+      "url": "shokr-scan.pages.dev",
+      "id": "dns-waf-detect",
+      "matcher": "cloudflare",
+      "extracted": [],
+      "desc": "A DNS WAF was detected."
+    },
+    {
+      "name": "WAF Detection",
+      "severity": "info",
+      "url": "https://shokr-scan.pages.dev",
+      "id": "waf-detect",
+      "matcher": "cloudflare",
+      "extracted": [],
+      "desc": "A web application firewall was detected."
+    },
+    {
+      "name": "TLS Version - Detect",
+      "severity": "info",
+      "url": "shokr-scan.pages.dev:443",
+      "id": "tls-version",
+      "matcher": "",
+      "extracted": [
+        "tls12"
+      ],
+      "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
+    },
+    {
+      "name": "TLS Version - Detect",
+      "severity": "info",
+      "url": "shokr-scan.pages.dev:443",
+      "id": "tls-version",
+      "matcher": "",
+      "extracted": [
+        "tls13"
+      ],
+      "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
+    },
+    {
+      "name": "HTTP Missing Security Headers",
+      "severity": "info",
+      "url": "https://shokr-scan.pages.dev",
+      "id": "http-missing-security-headers",
+      "matcher": "x-permitted-cross-domain-policies",
+      "extracted": [],
+      "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+      "name": "HTTP Missing Security Headers",
+      "severity": "info",
+      "url": "https://shokr-scan.pages.dev",
+      "id": "http-missing-security-headers",
+      "matcher": "cross-origin-embedder-policy",
+      "extracted": [],
+      "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+      "name": "HTTP Missing Security Headers",
+      "severity": "info",
+      "url": "https://shokr-scan.pages.dev",
+      "id": "http-missing-security-headers",
+      "matcher": "cross-origin-resource-policy",
+      "extracted": [],
+      "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+      "name": "Wappalyzer Technology Detection",
+      "severity": "info",
+      "url": "https://shokr-scan.pages.dev",
+      "id": "tech-detect",
+      "matcher": "cloudflare",
+      "extracted": [],
+      "desc": ""
+    },
+    {
+      "name": "Detect SSL Certificate Issuer",
+      "severity": "info",
+      "url": "shokr-scan.pages.dev:443",
+      "id": "ssl-issuer",
+      "matcher": "",
+      "extracted": [
+        "Let's Encrypt"
+      ],
+      "desc": "Extract the issuer's organization from the target's certificate. Issuers are entities which sign and distribute certificates. "
+    },
+    {
+      "name": "SSL DNS Names",
+      "severity": "info",
+      "url": "shokr-scan.pages.dev:443",
+      "id": "ssl-dns-names",
+      "matcher": "",
+      "extracted": [
+        "shokr-scan.pages.dev",
+        "*.shokr-scan.pages.dev"
+      ],
+      "desc": "Extract the Subject Alternative Name (SAN) from the target's certificate. SAN facilitates the usage of additional hostnames with the same certificate. "
+    },
+    {
+      "name": "Wildcard TLS Certificate",
+      "severity": "info",
+      "url": "shokr-scan.pages.dev:443",
+      "id": "wildcard-tls",
+      "matcher": "",
+      "extracted": [
+        " SAN: [*.shokr-scan.pages.dev shokr-scan.pages.dev]",
+        "CN: shokr-scan.pages.dev"
+      ],
+      "desc": "Checks a sites certificate to see if there are wildcard CN or SAN entries. "
+    }
+  ],
+  "nikto": [
+    "GET /: The anti-clickjacking X-Frame-Options header is not present.",
+    "GET /: Uncommon header 'cf-ray' found, with contents: -"
+  ],
+  "zap": [
+    {
+      "name": "Cross-Domain Misconfiguration",
+      "risk": "medium",
+      "uris": [
+        "https://shokr-scan.pages.dev",
+        "https://shokr-scan.pages.dev/",
+        "https://shokr-scan.pages.dev/robots.txt"
+      ],
+      "desc": "Web browser data loading may be possible, due to a Cross Origin Resource Sharing (CORS) misconfiguration on the web server."
+    },
+    {
+      "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+      "risk": "low",
+      "uris": [
+        "https://shokr-scan.pages.dev",
+        "https://shokr-scan.pages.dev/",
+        "https://shokr-scan.pages.dev/robots.txt"
+      ],
+      "desc": "Cross-Origin-Embedder-Policy header is a response header that prevents a document from loading any cross-origin resources that don't explicitly grant the document permission (using CORP or CORS)."
+    },
+    {
+      "name": "Modern Web Application",
+      "risk": "informational",
+      "uris": [
+        "https://shokr-scan.pages.dev",
+        "https://shokr-scan.pages.dev/",
+        "https://shokr-scan.pages.dev/robots.txt"
+      ],
+      "desc": "The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one."
+    },
+    {
+      "name": "Re-examine Cache-control Directives",
+      "risk": "informational",
+      "uris": [
+        "https://shokr-scan.pages.dev",
+        "https://shokr-scan.pages.dev/",
+        "https://shokr-scan.pages.dev/robots.txt"
+      ],
+      "desc": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached."
+    },
+    {
+      "name": "Storable but Non-Cacheable Content",
+      "risk": "informational",
+      "uris": [
+        "https://shokr-scan.pages.dev",
+        "https://shokr-scan.pages.dev/",
+        "https://shokr-scan.pages.dev/robots.txt"
+      ],
+      "desc": "The response contents are storable by caching components such as proxy servers, but will not be retrieved directly from the cache, without validating the request upstream, in response to similar requests from other users."
+    }
+  ],
+  "zap_other": [],
+  "zap_total": 5,
+  "sqlmap": [],
+  "mode": "passive",
+  "notes": {}
+}

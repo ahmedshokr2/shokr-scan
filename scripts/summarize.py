@@ -186,7 +186,7 @@ def main():
             'notes': [
                 ('Nuclei', status_note(read_status(folder, 'nuclei'), bool(nuclei))),
                 ('Nikto', status_note(read_status(folder, 'nikto'), bool(nikto))),
-                ('ZAP', status_note(read_status(folder, 'zap'), bool(zap))),
+                ('ZAP', status_note(read_status(folder, 'zap'), bool(zap_all))),
             ],
         })
 
