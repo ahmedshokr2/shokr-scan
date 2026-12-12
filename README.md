@@ -57,6 +57,36 @@ A free Arabic-first website security scanner. Paste a URL and get a 0–100 scor
 - بيمنع العناوين الداخلية والمحجوزة بعد حل الـ DNS: `localhost`, `10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `127/8`, `100.64/10`, `::1`, `fc00::/7`, `fe80::/10`.
 - محدود بـ ٦ فحوصات كل ١٠ دقايق لكل IP.
 
+## الفحص العميق على GitHub Actions · Deep scan workflow
+
+`.github/workflows/deep-scan.yml` بيشغّل تلات أدوات على مواقعك، كلها **قراءة فقط**:
+
+| الأداة | بتعمل إيه | مقيّدة إزاي |
+|---|---|---|
+| Nuclei | قوالب كشف معروفة + قوالب الهيدرز والإعدادات الغلط | مستثنى بالقوالب: `intrusive`, `fuzz`, `fuzzing`, `bruteforce`, `dos`, `default-logins` — مفيش أي قالب هجومي |
+| Nikto | ملفات وإعدادات مكشوفة | `-Tuning 23b` بس (misconfiguration + disclosure + identification)، بدون اختبارات الحقن أو الـ DoS |
+| ZAP | فحص سلبي (baseline) | baseline مش active scan: بيلف على الموقع ويقرا الردود، مش بيهاجم |
+
+**متحطش في القائمة غير مواقعك انت.** الملف `.github/scan-targets.json` هو المصدر الوحيد للأهداف، والـ workflow بيرفض أي دومين مش مكتوب فيه.
+
+### تشغيله · How to run it
+
+1. من الريبو: تبويب **Actions** → **Deep scan (read-only)** → **Run workflow**.
+2. اختياريًا اكتب دومين واحد من القائمة في خانة `target` لو عايز تفحصه لوحده.
+3. أو سيبه يشتغل لوحده كل يوم اثنين 04:17 بتوقيت القاهرة.
+
+عايز تضيف موقع؟ عدّل `.github/scan-targets.json` واعمل commit — مفيش أي حاجة تانية.
+
+### النتيجة · Output
+
+- `scan-results/latest.md` — ملخص عربي بكل التشغيلات، وبيتعمل commit تلقائي بعد كل run.
+- `scan-results/runs/YYYY-MM-DD.md` — نسخة محفوظة لكل يوم.
+- الـ **artifacts** في صفحة الـ run فيها JSON الخام (`nuclei.jsonl`, `nikto.txt`, `zap/zap.json`).
+
+الريبو public، فدقايق Actions مجانية. التشغيل بياخد حوالي ١٠ دقايق لأربع مواقع (كل موقع في job لوحده، وبحد أقصى ٢٥ دقيقة للـ job).
+
+**مهم:** النتيجة دي ملاحظات أدوات آلية. مفيش فيها أي محاولة دخول أو استغلال ثغرة، وأي حاجة مش ظاهرة فيها مش معناها إن الموقع سليم — الأدوات دي مش بديل عن مراجعة كود.
+
 ## البنية · Structure
 
 ```
@@ -66,6 +96,9 @@ public/app.js           عرض النتائج
 public/styles.css       التصميم (RTL، mobile-first)
 public/_headers         هيدرز أمان للموقع نفسه
 local-test.mjs          اختبارات انحدار + تشغيل الفحص من غير نشر (node local-test.mjs)
+.github/workflows/      Deep scan على GitHub Actions (Nuclei + Nikto + ZAP baseline)
+.github/scan-targets.json  قائمة المواقع اللي بتتفحص (مواقعك انت بس)
+scripts/                قراءة القائمة + توليد الملخص العربي
 ```
 
 ## التشغيل محليًا · Run locally

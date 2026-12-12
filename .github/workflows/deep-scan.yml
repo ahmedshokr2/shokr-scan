@@ -1,0 +1,127 @@
+name: Deep scan (read-only)
+
+# فحص أعمق من Shokr Scan، بيشتغل على GitHub Actions.
+# بيستخدم Nuclei + Nikto + ZAP baseline — كلهم قراءة فقط، من غير قوالب هجومية.
+# المواقع بتتقرا من .github/scan-targets.json، ولازم تكون مواقعك انت بس.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'دومين واحد بس من القائمة (اختياري) / one target from the list (optional)'
+        required: false
+        type: string
+  schedule:
+    # كل يوم اثنين 02:17 UTC = 04:17 بتوقيت القاهرة
+    - cron: '17 2 * * 1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deep-scan
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.list.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        name: Read the target list
+        env:
+          ONLY: ${{ inputs.target }}
+        run: echo "targets=$(python3 scripts/plan_targets.py "$ONLY")" >> "$GITHUB_OUTPUT"
+
+  scan:
+    needs: plan
+    if: needs.plan.outputs.targets != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        target: ${{ fromJson(needs.plan.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Slug + record the target
+        id: slug
+        run: |
+          mkdir -p out/zap
+          echo "${{ matrix.target }}" > out/target.txt
+          echo "slug=$(printf '%s' '${{ matrix.target }}' | sed 's#https\?://##; s#[/:]#-#g')" >> "$GITHUB_OUTPUT"
+
+      - name: Install Nuclei and Nikto
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nikto jq unzip curl > /dev/null
+          VER=$(curl -s https://api.github.com/repos/projectdiscovery/nuclei/releases/latest | jq -r .tag_name | sed 's/^v//')
+          curl -sL -o nuclei.zip "https://github.com/projectdiscovery/nuclei/releases/download/v${VER}/nuclei_${VER}_linux_amd64.zip"
+          unzip -o -q nuclei.zip nuclei
+          sudo mv nuclei /usr/local/bin/nuclei
+          nuclei -version
+          nuclei -update-templates -silent || true
+
+      - name: Nikto (read-only tuning)
+        continue-on-error: true
+        run: |
+          timeout 600 nikto -h "${{ matrix.target }}" \
+            -Tuning 23b -nointeractive -ask no -Pause 0.3 \
+            -Format txt -output out/nikto.txt || true
+          echo "nikto exit handled"
+
+      - name: Nuclei (standard + misconfiguration, no intrusive templates)
+        continue-on-error: true
+        run: |
+          timeout 600 nuclei -u "${{ matrix.target }}" -jsonl -o out/nuclei.jsonl \
+            -severity info,low,medium,high,critical \
+            -etags intrusive,fuzz,fuzzing,bruteforce,brute-force,dos,default-logins,files \
+            -rl 25 -c 15 -timeout 10 -retries 1 -ni -silent || true
+          wc -l out/nuclei.jsonl 2>/dev/null || echo "no nuclei output"
+
+      - name: ZAP baseline (passive only)
+        continue-on-error: true
+        run: |
+          chmod -R a+rwx out/zap
+          timeout 900 docker run --rm -v "$PWD/out/zap:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zap-stable \
+            /zap/zap-baseline.py -t "${{ matrix.target }}" -J zap.json -w zap.md -m 3 -I || true
+          ls -la out/zap || true
+
+      - name: Upload raw output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-${{ steps.slug.outputs.slug }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 30
+
+  summarize:
+    needs: [plan, scan]
+    if: always() && needs.plan.outputs.targets != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: scan-*
+          merge-multiple: false
+      - name: Build the Arabic summary
+        run: python3 scripts/summarize.py artifacts scan-results
+      - name: Commit the summary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scan-results
+          if git diff --cached --quiet; then
+            echo "No changes in scan-results"
+          else
+            git commit -m "Deep scan results: $(date -u +%Y-%m-%d)"
+            git push
+          fi

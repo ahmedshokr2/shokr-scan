@@ -1,0 +1,10 @@
+{
+  "note_ar": "الدومينات اللي هنا لازم تكون بتاعتك انت بس. الفحص بيتبعت من GitHub على طول للعنوان المكتوب، فمتحطش موقع حد تاني.",
+  "note_en": "Only list domains you own. The workflow sends real requests to whatever is written here.",
+  "targets": [
+    "https://lecture-ai-ehf.pages.dev",
+    "https://shokr-scan.pages.dev",
+    "https://shokr-store.pages.dev",
+    "https://shokr-tracker.vercel.app"
+  ]
+}
