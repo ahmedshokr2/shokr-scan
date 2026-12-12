@@ -140,3 +140,152 @@ function render(d) {
   result.hidden = false;
   result.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+/* ---------- فحص عميق (Nuclei + Nikto + ZAP على GitHub Actions) ---------- */
+const deepBtn = document.getElementById('deepBtn');
+const deepCode = document.getElementById('deepCode');
+const deepStatus = document.getElementById('deepStatus');
+let deepPoll = null;
+let deepTimer = null;
+
+const DEEP_SEV = { critical: 'crit', high: 'high', medium: 'med', low: 'low', info: 'low', informational: 'low' };
+const DEEP_LABEL = { critical: 'خطير', high: 'عالي', medium: 'متوسط', low: 'بسيط', info: 'معلومة', informational: 'معلومة' };
+
+function fmtElapsed(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(s / 60);
+  return m + ':' + String(s % 60).padStart(2, '0');
+}
+
+function stopDeep() {
+  if (deepPoll) { clearInterval(deepPoll); deepPoll = null; }
+  if (deepTimer) { clearInterval(deepTimer); deepTimer = null; }
+  deepBtn.disabled = false;
+}
+
+function deepRunning(state, startedAt, runUrl) {
+  const elapsed = Date.now() - startedAt;
+  const phase = state === 'in_progress' ? 'بيشتغل على GitHub' : 'في طابور GitHub';
+  deepStatus.innerHTML = '<div class="card"><div class="itemHead">'
+    + '<div class="itemTitle"><span class="dot"></span>' + phase + '…</div>'
+    + '<span class="tag med">' + fmtElapsed(elapsed) + '</span></div>'
+    + '<p class="obs"><b>الفحص العميق بياخد من ٥ لـ ١٠ دقايق</b>لأنه بيشغّل Nuclei وNikto وZAP على الموقع. سيب الصفحة مفتوحة، والنتيجة هتظهر لوحدها هنا.</p>'
+    + (runUrl ? '<p class="fix"><a href="' + esc(runUrl) + '" target="_blank" rel="noopener">متابعة التشغيل على GitHub</a></p>' : '')
+    + '</div>';
+}
+
+function deepNote(text, kind) {
+  deepStatus.innerHTML = '<div class="msg ' + (kind || 'err') + '" style="display:block">' + text + '</div>';
+}
+
+function renderDeep(data) {
+  const r = data.result || {};
+  const notes = Object.entries(r.notes || {});
+  let html = '<div class="card"><div class="itemHead">'
+    + '<div class="itemTitle" style="font-size:17px">نتيجة الفحص العميق</div>'
+    + '<span class="tag ok">خلص</span></div>'
+    + '<div class="target">' + esc(r.target || data.target || '') + '</div>'
+    + '<div class="meta"><span>خد ' + fmtElapsed(data.elapsedMs || 0) + '</span>'
+    + (data.runUrl ? '<span><a href="' + esc(data.runUrl) + '" target="_blank" rel="noopener">لوج التشغيل</a></span>' : '')
+    + '</div>';
+  if (notes.length) {
+    html += notes.map(([tool, note]) => '<p class="partial">' + esc(tool) + ': ' + esc(note) + '</p>').join('');
+  }
+  html += '</div>';
+
+  const groups = [
+    ['Nuclei', (r.nuclei || []).map((f) => ({
+      sev: f.severity, name: f.name, where: f.url,
+      detail: (f.extracted && f.extracted.length)
+        ? 'اتشاف: ' + f.extracted.join('، ')
+        : (f.matcher ? 'الاختبار: ' + f.matcher : (f.desc || '')),
+    }))],
+    ['ZAP (فحص سلبي)', (r.zap || []).map((z) => ({
+      sev: z.risk, name: z.name, where: (z.uris && z.uris[0]) || '', detail: z.desc || '',
+    }))],
+    ['Nikto', (r.nikto || []).map((line) => ({ sev: 'info', name: line, where: '', detail: '' }))],
+  ];
+
+  for (const [tool, items] of groups) {
+    if (!items.length) continue;
+    html += '<h3 class="sec">' + esc(tool) + ' <span class="count">(' + items.length + ')</span></h3>';
+    html += items.map((i) => {
+      const cls = DEEP_SEV[i.sev] || 'low';
+      return '<div class="item ' + cls + '">'
+        + '<div class="itemHead"><div class="itemTitle">' + esc(i.name) + '</div>'
+        + '<span class="tag ' + cls + '">' + (DEEP_LABEL[i.sev] || 'معلومة') + '</span></div>'
+        + (i.where ? '<div class="target">' + esc(i.where) + '</div>' : '')
+        + (i.detail ? '<p class="obs">' + esc(i.detail) + '</p>' : '')
+        + '</div>';
+    }).join('');
+  }
+  if (!groups.some((g) => g[1].length)) {
+    html += '<div class="card">الأدوات التلاتة مالقيتش حاجة في التشغيل ده. ده مش دليل إن الموقع سليم.</div>';
+  }
+  html += '<p class="footnote">الفحص العميق قراءة فقط: مفيش قوالب هجومية ولا تخمين كلمات سر ولا fuzzing. النتيجة دي ملاحظات أدوات آلية.</p>';
+  deepStatus.innerHTML = html;
+  deepStatus.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function deepPollOnce(target, since, startedAt) {
+  try {
+    const res = await fetch('/api/deep/status?target=' + encodeURIComponent(target) + '&since=' + since);
+    const d = await res.json().catch(() => ({}));
+    if (d.error) { stopDeep(); deepNote(esc(d.error)); return; }
+    if (d.state === 'done') { stopDeep(); renderDeep(d); return; }
+    if (d.state === 'failed' || d.state === 'error') {
+      stopDeep();
+      deepNote(esc(d.message || 'الفحص فشل.')
+        + (d.runUrl ? '<br><a href="' + esc(d.runUrl) + '" target="_blank" rel="noopener">شوف لوج التشغيل على GitHub</a>' : ''));
+      return;
+    }
+    if (d.state === 'missing') {
+      stopDeep();
+      deepNote(esc(d.message || 'خلص بس مفيش نتيجة متسجلة.')
+        + (d.runUrl ? '<br><a href="' + esc(d.runUrl) + '" target="_blank" rel="noopener">شوف التشغيل</a>' : ''));
+      return;
+    }
+    deepRunning(d.state, startedAt, d.runUrl);
+  } catch (e) {
+    /* transient: keep polling */
+  }
+}
+
+if (deepBtn) {
+  deepBtn.addEventListener('click', async () => {
+    const url = input.value.trim();
+    if (!url) { deepNote('اكتب لينك الموقع فوق الأول.'); return; }
+    const code = deepCode.value.trim();
+    if (!code) { deepNote('اكتب كود الفحص العميق.'); return; }
+    stopDeep();
+    deepBtn.disabled = true;
+    deepStatus.innerHTML = '<div class="msg load" style="display:block"><span class="dot"></span>ببعت الفحص العميق لـ GitHub…</div>';
+    try {
+      const res = await fetch('/api/deep', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url, code }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || d.error) {
+        deepNote(esc(d.error || 'مش قادر أبدأ الفحص.')
+          + (d.allowed ? '<br><span class="footnote">المتاح: ' + d.allowed.map(esc).join(' · ') + '</span>' : '')
+          + (d.busy && d.busy.runUrl ? '<br><a href="' + esc(d.busy.runUrl) + '" target="_blank" rel="noopener">الفحص الشغال دلوقتي</a>' : ''));
+        deepBtn.disabled = false;
+        return;
+      }
+      const startedAt = Date.now();
+      deepRunning('queued', startedAt, null);
+      deepTimer = setInterval(() => {
+        if (!deepPoll) return;
+        const tag = deepStatus.querySelector('.tag.med');
+        if (tag) tag.textContent = fmtElapsed(Date.now() - startedAt);
+      }, 1000);
+      deepPollOnce(d.target, d.since, startedAt);
+      deepPoll = setInterval(() => deepPollOnce(d.target, d.since, startedAt), 15000);
+    } catch (e) {
+      deepNote('مش قادر أوصل للسيرفر. جرب تاني.');
+      deepBtn.disabled = false;
+    }
+  });
+}

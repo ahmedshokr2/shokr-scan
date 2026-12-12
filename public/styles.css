@@ -90,3 +90,15 @@
 
 .partial{margin:12px 0 0;padding:11px 12px;border-radius:10px;background:#2a2110;border:1px solid #5a4515;color:#ffd479;font-size:13px}
 .unreachable .summary{color:#ffd7c9}
+
+.deep{margin-top:26px;background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.deepHead h3{margin:0 0 6px;font-size:16px}
+.deepHead p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.7}
+.deepForm{display:flex;flex-direction:column;gap:9px}
+.deepForm input{padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0b1424;color:var(--text);font-size:15px;font-family:inherit;direction:ltr;text-align:left}
+.deepForm button{padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;
+  color:#0b1b2a;background:linear-gradient(135deg,#7cc4ff,#5aa8ff)}
+.deepForm button:disabled{opacity:.55;cursor:progress}
+.deepNote{margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.8}
+.deep .item{margin-top:10px}
+.deep a{color:#9fb4d8}

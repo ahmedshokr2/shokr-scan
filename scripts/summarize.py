@@ -247,6 +247,28 @@ def main():
         fh.write(text)
     with open(os.path.join(outdir, 'runs', '%s.md' % day), 'w', encoding='utf-8') as fh:
         fh.write(text)
+
+    # Machine-readable copy for the website: it lets the site show the findings
+    # of one specific run, and refuse to show an older run's results.
+    run_id = os.environ.get('GITHUB_RUN_ID', '')
+    payload = {
+        'run_id': run_id,
+        'generated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'totals': total,
+        'targets': [
+            {
+                'target': run['target'],
+                'run_id': run_id,
+                'nuclei': run['nuclei'],
+                'nikto': run['nikto'],
+                'zap': run['zap'],
+                'notes': {tool: note for tool, note in run['notes'] if note},
+            }
+            for run in runs
+        ],
+    }
+    with open(os.path.join(outdir, 'last-run.json'), 'w', encoding='utf-8') as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=1)
     print(text)
 
 

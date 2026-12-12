@@ -38,6 +38,19 @@
   <div class="msg" id="msg"></div>
   <section id="result" hidden></section>
 
+  <section class="deep" id="deepSection">
+    <div class="deepHead">
+      <h3>🔬 فحص عميق</h3>
+      <p>Nuclei وNikto وZAP على مواقعك المسجّلة بس. بياخد من ٥ لـ ١٠ دقايق، وبيشتغل على GitHub Actions بحسابك.</p>
+    </div>
+    <div class="deepForm">
+      <input id="deepCode" type="password" placeholder="كود الفحص العميق" autocomplete="off" spellcheck="false">
+      <button id="deepBtn" type="button">ابدأ الفحص العميق</button>
+    </div>
+    <p class="deepNote" id="deepNote">اللينك اللي فوق لازم يكون واحد من مواقعك: lecture-ai-ehf.pages.dev، shokr-scan.pages.dev، shokr-store.pages.dev، shokr-tracker.vercel.app. الكود عند صاحب الموقع بس.</p>
+    <div id="deepStatus"></div>
+  </section>
+
   <footer>
     <div>اتعملت بواسطة <b>أحمد شكر</b> · أداة مجانية، محدودة بـ 6 فحوصات كل 10 دقايق لكل IP.</div>
     <div class="footnote">الفحص من برّه بس. مش بيحاول يدخل ولا بيكسر حاجة، وبيعرض "مش متفحص" لأي حاجة مش ممكن يشوفها. ومش بنخزّن نتيجة أي فحص.</div>
