@@ -82,6 +82,16 @@ Widget _wrap(Widget child) {
   );
 }
 
+/// اللقطات بتتقارن بس لما GOLDENS=1، عشان فروق الرسم بين الأجهزة
+/// (نقطة هنا ونقطة هناك في تنعيم الخط) متوقفش البناء. اللقطات نفسها
+/// بتتولّد وتتراجع بالعين: GOLDENS=1 flutter test --update-goldens
+bool get _goldens => Platform.environment['GOLDENS'] == '1';
+
+Future<void> _golden(WidgetTester tester, Finder finder, String name) async {
+  if (!_goldens) return;
+  await expectLater(finder, matchesGoldenFile(name));
+}
+
 Future<void> _phone(WidgetTester tester) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1.0;
@@ -95,8 +105,8 @@ void main() {
 
   testWidgets('الشاشة الرئيسية: لينك وزر فحص ومواقعه الأربعة', (tester) async {
     await _phone(tester);
-    final clean = ScanReport.fromJson(_fixture('scan-clean.json'));
-    final findings = ScanReport.fromJson(_fixture('scan-findings.json'));
+    final clean = _withScannedAt(ScanReport.fromJson(_fixture('scan-clean.json')), 25);
+    final findings = _withScannedAt(ScanReport.fromJson(_fixture('scan-findings.json')), 180);
     final store = MemoryStore([findings, clean]);
 
     await tester.pumpWidget(_wrap(HomeScreen(api: FakeApi(report: clean, status: _done()), store: store)));
@@ -108,7 +118,7 @@ void main() {
     expect(find.text('آخر الفحوصات'), findsOneWidget);
     expect(find.text('96'), findsOneWidget);
 
-    await expectLater(find.byType(HomeScreen), matchesGoldenFile('goldens/home.png'));
+    await _golden(tester, find.byType(HomeScreen), 'goldens/home.png');
   });
 
   testWidgets('الفحص من الشاشة الرئيسية بيوصل لتقرير كامل', (tester) async {
@@ -140,7 +150,7 @@ void main() {
     expect(find.textContaining('تقييم'), findsNothing);
     expect(find.byType(ExpansionTile), findsWidgets);
 
-    await expectLater(find.byType(ResultScreen), matchesGoldenFile('goldens/result.png'));
+    await _golden(tester, find.byType(ResultScreen), 'goldens/result.png');
   });
 
   testWidgets('تقرير فشل: مفيش درجة ولا ملاحظات', (tester) async {
@@ -160,7 +170,7 @@ void main() {
 
     expect(find.text('مقدرتش أوصل للموقع'), findsOneWidget);
     expect(find.textContaining('من 100'), findsNothing);
-    await expectLater(find.byType(ResultScreen), matchesGoldenFile('goldens/result-failure.png'));
+    await _golden(tester, find.byType(ResultScreen), 'goldens/result-failure.png');
   });
 
   testWidgets('429 بيظهر بالنص من غير ما التطبيق ينهار', (tester) async {
@@ -196,7 +206,7 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
 
-    await expectLater(find.byType(DeepScreen), matchesGoldenFile('goldens/deep-form.png'));
+    await _golden(tester, find.byType(DeepScreen), 'goldens/deep-form.png');
 
     await tester.tap(find.text('ابدأ الفحص العميق'));
     await tester.pump();
@@ -207,7 +217,7 @@ void main() {
     expect(find.textContaining('actions/runs/'), findsOneWidget);
 
     // النتيجة تحت الشاشة، فبننزل لها زي المستخدم.
-    await expectLater(find.byType(DeepScreen), matchesGoldenFile('goldens/deep-done.png'));
+    await _golden(tester, find.byType(DeepScreen), 'goldens/deep-done.png');
 
     final result = status.result!;
     expect(result.nuclei, isNotEmpty);
@@ -223,3 +233,10 @@ void main() {
 }
 
 DeepStatus _done() => DeepStatus.fromJson(_fixture('deep-status-done.json'));
+
+/// نفس التقرير بس بوقت نسبي، عشان «من كام دقيقة» تفضل ثابتة في اللقطة.
+ScanReport _withScannedAt(ScanReport report, int minutesAgo) {
+  final json = report.toJson()
+    ..['scannedAt'] = DateTime.now().subtract(Duration(minutes: minutesAgo)).toIso8601String();
+  return ScanReport.fromJson(json);
+}
