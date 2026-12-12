@@ -68,12 +68,17 @@ jobs:
           unzip -o -q nuclei.zip nuclei
           sudo mv nuclei /usr/local/bin/nuclei
           nuclei -version
+          # The built-in updater goes through the GitHub API, which is rate
+          # limited on shared runners; clone the templates instead and point
+          # nuclei at them explicitly.
           nuclei -update-templates -silent || true
           if [ "$(ls "$HOME/nuclei-templates" 2>/dev/null | wc -l)" -lt 2 ]; then
-            echo "templates missing, retrying"
-            nuclei -update-templates -silent || true
+            echo "templates missing, cloning"
+            rm -rf "$HOME/nuclei-templates"
+            git clone --depth 1 -q https://github.com/projectdiscovery/nuclei-templates.git "$HOME/nuclei-templates"
           fi
           ls "$HOME/nuclei-templates" | head -5
+          echo "templates: $(nuclei -tl -t "$HOME/nuclei-templates" 2>/dev/null | wc -l)"
 
       - name: Nikto (read-only tuning)
         continue-on-error: true
@@ -90,6 +95,7 @@ jobs:
         run: |
           set +e
           timeout 600 nuclei -u "${{ matrix.target }}" -jsonl -o out/nuclei.jsonl \
+            -t "$HOME/nuclei-templates" \
             -tags cve,exposure,misconfig,headers,ssl,tls,tech,detect,panel,config \
             -severity info,low,medium,high,critical \
             -etags intrusive,fuzz,fuzzing,bruteforce,brute-force,dos,default-logins,files \
