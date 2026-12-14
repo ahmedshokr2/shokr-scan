@@ -1,29 +1,276 @@
 {
- "run_id": "48997406659",
- "declaration": {
-  "target": "https://shokr-scan.pages.dev",
-  "text": "أقر بأني مالك الموقع أو معايا تصريح مكتوب بفحصه",
-  "at": "2026-12-12T16:25:14.997Z",
-  "hash": "0aa535f62a7aad24729fa5f41317da445cfeb0302d2e55c99a9e18bbd547ce4d"
- },
- "generated_at": "2026-12-12T16:33:52.138274+00:00",
+ "run_id": "49349181310",
+ "declaration": null,
+ "generated_at": "2026-12-14T17:41:31.813041+00:00",
  "totals": {
   "critical": 0,
   "high": 0,
-  "medium": 0,
-  "low": 0,
-  "info": 13
+  "medium": 9,
+  "low": 8,
+  "info": 75
  },
  "targets": [
   {
+   "target": "https://lecture-ai-ehf.pages.dev",
+   "run_id": "49349181310",
+   "declaration": null,
+   "nuclei": [
+    {
+     "name": "DNS WAF Detection",
+     "severity": "info",
+     "url": "lecture-ai-ehf.pages.dev",
+     "id": "dns-waf-detect",
+     "matcher": "cloudflare",
+     "extracted": [],
+     "desc": "A DNS WAF was detected."
+    },
+    {
+     "name": "WAF Detection",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "waf-detect",
+     "matcher": "cloudflare",
+     "extracted": [],
+     "desc": "A web application firewall was detected."
+    },
+    {
+     "name": "TLS Version - Detect",
+     "severity": "info",
+     "url": "lecture-ai-ehf.pages.dev:443",
+     "id": "tls-version",
+     "matcher": "",
+     "extracted": [
+      "tls12"
+     ],
+     "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
+    },
+    {
+     "name": "TLS Version - Detect",
+     "severity": "info",
+     "url": "lecture-ai-ehf.pages.dev:443",
+     "id": "tls-version",
+     "matcher": "",
+     "extracted": [
+      "tls13"
+     ],
+     "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
+    },
+    {
+     "name": "Exposed File Upload Form",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "exposed-file-upload-form",
+     "matcher": "",
+     "extracted": [],
+     "desc": ""
+    },
+    {
+     "name": "Weak Content Security Policy - Detect",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "weak-csp-detect",
+     "matcher": "unsafe-script-src",
+     "extracted": [
+      "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;"
+     ],
+     "desc": "Detected misconfigured CSP directives containing unsafe and overly permissive keywords that weakened resource loading restrictions. This configuration allowed high-risk script behaviors, resulting in reduced protection against XSS attacks. "
+    },
+    {
+     "name": "Wappalyzer Technology Detection",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "tech-detect",
+     "matcher": "google-font-api",
+     "extracted": [],
+     "desc": ""
+    },
+    {
+     "name": "Wappalyzer Technology Detection",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "tech-detect",
+     "matcher": "cloudflare",
+     "extracted": [],
+     "desc": ""
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "http-missing-security-headers",
+     "matcher": "x-permitted-cross-domain-policies",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-embedder-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-opener-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://lecture-ai-ehf.pages.dev",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-resource-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "Detect SSL Certificate Issuer",
+     "severity": "info",
+     "url": "lecture-ai-ehf.pages.dev:443",
+     "id": "ssl-issuer",
+     "matcher": "",
+     "extracted": [
+      "Let's Encrypt"
+     ],
+     "desc": "Extract the issuer's organization from the target's certificate. Issuers are entities which sign and distribute certificates. "
+    },
+    {
+     "name": "SSL DNS Names",
+     "severity": "info",
+     "url": "lecture-ai-ehf.pages.dev:443",
+     "id": "ssl-dns-names",
+     "matcher": "",
+     "extracted": [
+      "*.lecture-ai-ehf.pages.dev",
+      "lecture-ai-ehf.pages.dev"
+     ],
+     "desc": "Extract the Subject Alternative Name (SAN) from the target's certificate. SAN facilitates the usage of additional hostnames with the same certificate. "
+    },
+    {
+     "name": "Wildcard TLS Certificate",
+     "severity": "info",
+     "url": "lecture-ai-ehf.pages.dev:443",
+     "id": "wildcard-tls",
+     "matcher": "",
+     "extracted": [
+      "CN: lecture-ai-ehf.pages.dev",
+      " SAN: [*.lecture-ai-ehf.pages.dev lecture-ai-ehf.pages.dev]"
+     ],
+     "desc": "Checks a sites certificate to see if there are wildcard CN or SAN entries. "
+    }
+   ],
+   "nikto": [
+    "GET /: The anti-clickjacking X-Frame-Options header is not present.",
+    "GET /: Uncommon header 'cf-ray' found, with contents: -"
+   ],
+   "zap": [
+    {
+     "name": "CSP: script-src unsafe-inline",
+     "risk": "medium",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/robots.txt",
+      "https://lecture-ai-ehf.pages.dev/sitemap.xml"
+     ],
+     "desc": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks. Including (but not limited to) Cross Site Scripting (XSS), and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of m"
+    },
+    {
+     "name": "CSP: style-src unsafe-inline",
+     "risk": "medium",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/robots.txt",
+      "https://lecture-ai-ehf.pages.dev/sitemap.xml"
+     ],
+     "desc": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks. Including (but not limited to) Cross Site Scripting (XSS), and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of m"
+    },
+    {
+     "name": "Cross-Domain Misconfiguration",
+     "risk": "medium",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/chat.css?v=9",
+      "https://lecture-ai-ehf.pages.dev/robots.txt"
+     ],
+     "desc": "Web browser data loading may be possible, due to a Cross Origin Resource Sharing (CORS) misconfiguration on the web server."
+    },
+    {
+     "name": "Sub Resource Integrity Attribute Missing",
+     "risk": "medium",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/robots.txt",
+      "https://lecture-ai-ehf.pages.dev/robots.txt"
+     ],
+     "desc": "The integrity attribute is missing on a script or link tag served by an external server. The integrity tag prevents an attacker who have gained access to this server from injecting a malicious content."
+    },
+    {
+     "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+     "risk": "low",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/robots.txt",
+      "https://lecture-ai-ehf.pages.dev/sitemap.xml"
+     ],
+     "desc": "Cross-Origin-Embedder-Policy header is a response header that prevents a document from loading any cross-origin resources that don't explicitly grant the document permission (using CORP or CORS)."
+    },
+    {
+     "name": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+     "risk": "low",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/robots.txt",
+      "https://lecture-ai-ehf.pages.dev/sitemap.xml"
+     ],
+     "desc": "Cross-Origin-Opener-Policy header is a response header that allows a site to control if others included documents share the same browsing context. Sharing the same browsing context with untrusted documents might lead to data leak."
+    },
+    {
+     "name": "Modern Web Application",
+     "risk": "informational",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/robots.txt",
+      "https://lecture-ai-ehf.pages.dev/sitemap.xml"
+     ],
+     "desc": "The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one."
+    },
+    {
+     "name": "Re-examine Cache-control Directives",
+     "risk": "informational",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/robots.txt",
+      "https://lecture-ai-ehf.pages.dev/sitemap.xml"
+     ],
+     "desc": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached."
+    },
+    {
+     "name": "Storable but Non-Cacheable Content",
+     "risk": "informational",
+     "uris": [
+      "https://lecture-ai-ehf.pages.dev",
+      "https://lecture-ai-ehf.pages.dev/chat.css?v=9",
+      "https://lecture-ai-ehf.pages.dev/robots.txt"
+     ],
+     "desc": "The response contents are storable by caching components such as proxy servers, but will not be retrieved directly from the cache, without validating the request upstream, in response to similar requests from other users."
+    }
+   ],
+   "zap_other": [],
+   "zap_total": 9,
+   "sqlmap": [],
+   "mode": "",
+   "notes": {}
+  },
+  {
    "target": "https://shokr-scan.pages.dev",
-   "run_id": "48997406659",
-   "declaration": {
-    "target": "https://shokr-scan.pages.dev",
-    "text": "أقر بأني مالك الموقع أو معايا تصريح مكتوب بفحصه",
-    "at": "2026-12-12T16:25:14.997Z",
-    "hash": "0aa535f62a7aad24729fa5f41317da445cfeb0302d2e55c99a9e18bbd547ce4d"
-   },
+   "run_id": "49349181310",
+   "declaration": null,
    "nuclei": [
     {
      "name": "DNS WAF Detection",
@@ -66,6 +313,15 @@
      "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
     },
     {
+     "name": "Wappalyzer Technology Detection",
+     "severity": "info",
+     "url": "https://shokr-scan.pages.dev",
+     "id": "tech-detect",
+     "matcher": "cloudflare",
+     "extracted": [],
+     "desc": ""
+    },
+    {
      "name": "HTTP Missing Security Headers",
      "severity": "info",
      "url": "https://shokr-scan.pages.dev",
@@ -91,15 +347,6 @@
      "matcher": "cross-origin-resource-policy",
      "extracted": [],
      "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
-    },
-    {
-     "name": "Wappalyzer Technology Detection",
-     "severity": "info",
-     "url": "https://shokr-scan.pages.dev",
-     "id": "tech-detect",
-     "matcher": "cloudflare",
-     "extracted": [],
-     "desc": ""
     },
     {
      "name": "Detect SSL Certificate Issuer",
@@ -141,18 +388,7 @@
     "GET /: The anti-clickjacking X-Frame-Options header is not present.",
     "GET /: Uncommon header 'cf-ray' found, with contents: -"
    ],
-   "zap": [],
-   "zap_other": [
-    {
-     "name": "CORS Misconfiguration",
-     "risk": "medium",
-     "uris": [
-      "https://shokr-scan.pages.dev",
-      "https://shokr-scan.pages.dev/",
-      "https://shokr-scan.pages.dev/robots.txt"
-     ],
-     "desc": "This CORS misconfiguration could allow an attacker to perform AJAX queries to the vulnerable website from a malicious page loaded by the victim's user agent.In order to perform authenticated AJAX queries, the server must specify the header \"Access-Control-Allow-Credentials: true\" and the \"Access-Con"
-    },
+   "zap": [
     {
      "name": "Cross-Domain Misconfiguration",
      "risk": "medium",
@@ -162,16 +398,6 @@
       "https://shokr-scan.pages.dev/robots.txt"
      ],
      "desc": "Web browser data loading may be possible, due to a Cross Origin Resource Sharing (CORS) misconfiguration on the web server."
-    },
-    {
-     "name": "Proxy Disclosure",
-     "risk": "medium",
-     "uris": [
-      "https://shokr-scan.pages.dev",
-      "https://shokr-scan.pages.dev/",
-      "https://shokr-scan.pages.dev/app.js"
-     ],
-     "desc": "1 proxy server(s) were detected or fingerprinted. This information helps a potential attacker to determine- A list of targets for an attack against the application. - Potential vulnerabilities on the proxy servers that service the application. - The presence or absence of any proxy-based components "
     },
     {
      "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
@@ -214,12 +440,479 @@
      "desc": "The response contents are storable by caching components such as proxy servers, but will not be retrieved directly from the cache, without validating the request upstream, in response to similar requests from other users."
     }
    ],
-   "zap_total": 7,
+   "zap_other": [],
+   "zap_total": 5,
    "sqlmap": [],
-   "mode": "active",
-   "notes": {
-    "ZAP": "⚠️ الأداة رجعت بكود 0 ومفيش ناتج (شوف لوج الـ run)."
-   }
+   "mode": "",
+   "notes": {}
+  },
+  {
+   "target": "https://shokr-store.pages.dev",
+   "run_id": "49349181310",
+   "declaration": null,
+   "nuclei": [
+    {
+     "name": "DNS WAF Detection",
+     "severity": "info",
+     "url": "shokr-store.pages.dev",
+     "id": "dns-waf-detect",
+     "matcher": "cloudflare",
+     "extracted": [],
+     "desc": "A DNS WAF was detected."
+    },
+    {
+     "name": "WAF Detection",
+     "severity": "info",
+     "url": "https://shokr-store.pages.dev",
+     "id": "waf-detect",
+     "matcher": "cloudflare",
+     "extracted": [],
+     "desc": "A web application firewall was detected."
+    },
+    {
+     "name": "TLS Version - Detect",
+     "severity": "info",
+     "url": "shokr-store.pages.dev:443",
+     "id": "tls-version",
+     "matcher": "",
+     "extracted": [
+      "tls12"
+     ],
+     "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
+    },
+    {
+     "name": "TLS Version - Detect",
+     "severity": "info",
+     "url": "shokr-store.pages.dev:443",
+     "id": "tls-version",
+     "matcher": "",
+     "extracted": [
+      "tls13"
+     ],
+     "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-store.pages.dev",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-resource-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-store.pages.dev",
+     "id": "http-missing-security-headers",
+     "matcher": "x-permitted-cross-domain-policies",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-store.pages.dev",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-embedder-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-store.pages.dev",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-opener-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "Missing Subresource Integrity",
+     "severity": "info",
+     "url": "https://shokr-store.pages.dev/",
+     "id": "missing-sri",
+     "matcher": "",
+     "extracted": [
+      "https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Anton&display=swap"
+     ],
+     "desc": "Checks if external script and stylesheet tags in the HTML response are missing the Subresource Integrity (SRI) attribute. "
+    },
+    {
+     "name": "Wappalyzer Technology Detection",
+     "severity": "info",
+     "url": "https://shokr-store.pages.dev",
+     "id": "tech-detect",
+     "matcher": "google-font-api",
+     "extracted": [],
+     "desc": ""
+    },
+    {
+     "name": "Wappalyzer Technology Detection",
+     "severity": "info",
+     "url": "https://shokr-store.pages.dev",
+     "id": "tech-detect",
+     "matcher": "cloudflare",
+     "extracted": [],
+     "desc": ""
+    },
+    {
+     "name": "Detect SSL Certificate Issuer",
+     "severity": "info",
+     "url": "shokr-store.pages.dev:443",
+     "id": "ssl-issuer",
+     "matcher": "",
+     "extracted": [
+      "Let's Encrypt"
+     ],
+     "desc": "Extract the issuer's organization from the target's certificate. Issuers are entities which sign and distribute certificates. "
+    },
+    {
+     "name": "SSL DNS Names",
+     "severity": "info",
+     "url": "shokr-store.pages.dev:443",
+     "id": "ssl-dns-names",
+     "matcher": "",
+     "extracted": [
+      "*.shokr-store.pages.dev",
+      "shokr-store.pages.dev"
+     ],
+     "desc": "Extract the Subject Alternative Name (SAN) from the target's certificate. SAN facilitates the usage of additional hostnames with the same certificate. "
+    },
+    {
+     "name": "Wildcard TLS Certificate",
+     "severity": "info",
+     "url": "shokr-store.pages.dev:443",
+     "id": "wildcard-tls",
+     "matcher": "",
+     "extracted": [
+      "CN: shokr-store.pages.dev",
+      " SAN: [*.shokr-store.pages.dev shokr-store.pages.dev]"
+     ],
+     "desc": "Checks a sites certificate to see if there are wildcard CN or SAN entries. "
+    }
+   ],
+   "nikto": [
+    "GET /: The anti-clickjacking X-Frame-Options header is not present.",
+    "GET /: Uncommon header 'cf-ray' found, with contents: -"
+   ],
+   "zap": [
+    {
+     "name": "CSP: style-src unsafe-inline",
+     "risk": "medium",
+     "uris": [
+      "https://shokr-store.pages.dev",
+      "https://shokr-store.pages.dev/robots.txt",
+      "https://shokr-store.pages.dev/sitemap.xml"
+     ],
+     "desc": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks. Including (but not limited to) Cross Site Scripting (XSS), and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of m"
+    },
+    {
+     "name": "Cross-Domain Misconfiguration",
+     "risk": "medium",
+     "uris": [
+      "https://shokr-store.pages.dev",
+      "https://shokr-store.pages.dev/assets/index-DMKHDMqn.css",
+      "https://shokr-store.pages.dev/assets/index-pxiQl4tK.js"
+     ],
+     "desc": "Web browser data loading may be possible, due to a Cross Origin Resource Sharing (CORS) misconfiguration on the web server."
+    },
+    {
+     "name": "Sub Resource Integrity Attribute Missing",
+     "risk": "medium",
+     "uris": [
+      "https://shokr-store.pages.dev",
+      "https://shokr-store.pages.dev/robots.txt",
+      "https://shokr-store.pages.dev/sitemap.xml"
+     ],
+     "desc": "The integrity attribute is missing on a script or link tag served by an external server. The integrity tag prevents an attacker who have gained access to this server from injecting a malicious content."
+    },
+    {
+     "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+     "risk": "low",
+     "uris": [
+      "https://shokr-store.pages.dev",
+      "https://shokr-store.pages.dev/robots.txt",
+      "https://shokr-store.pages.dev/sitemap.xml"
+     ],
+     "desc": "Cross-Origin-Embedder-Policy header is a response header that prevents a document from loading any cross-origin resources that don't explicitly grant the document permission (using CORP or CORS)."
+    },
+    {
+     "name": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+     "risk": "low",
+     "uris": [
+      "https://shokr-store.pages.dev",
+      "https://shokr-store.pages.dev/robots.txt",
+      "https://shokr-store.pages.dev/sitemap.xml"
+     ],
+     "desc": "Cross-Origin-Opener-Policy header is a response header that allows a site to control if others included documents share the same browsing context. Sharing the same browsing context with untrusted documents might lead to data leak."
+    },
+    {
+     "name": "Modern Web Application",
+     "risk": "informational",
+     "uris": [
+      "https://shokr-store.pages.dev",
+      "https://shokr-store.pages.dev/robots.txt",
+      "https://shokr-store.pages.dev/sitemap.xml"
+     ],
+     "desc": "The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one."
+    },
+    {
+     "name": "Re-examine Cache-control Directives",
+     "risk": "informational",
+     "uris": [
+      "https://shokr-store.pages.dev"
+     ],
+     "desc": "The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached."
+    },
+    {
+     "name": "Storable but Non-Cacheable Content",
+     "risk": "informational",
+     "uris": [
+      "https://shokr-store.pages.dev",
+      "https://shokr-store.pages.dev/assets/index-DMKHDMqn.css",
+      "https://shokr-store.pages.dev/assets/index-pxiQl4tK.js"
+     ],
+     "desc": "The response contents are storable by caching components such as proxy servers, but will not be retrieved directly from the cache, without validating the request upstream, in response to similar requests from other users."
+    }
+   ],
+   "zap_other": [],
+   "zap_total": 8,
+   "sqlmap": [],
+   "mode": "",
+   "notes": {}
+  },
+  {
+   "target": "https://shokr-tracker.vercel.app",
+   "run_id": "49349181310",
+   "declaration": null,
+   "nuclei": [
+    {
+     "name": "TLS Version - Detect",
+     "severity": "info",
+     "url": "shokr-tracker.vercel.app:443",
+     "id": "tls-version",
+     "matcher": "",
+     "extracted": [
+      "tls12"
+     ],
+     "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
+    },
+    {
+     "name": "TLS Version - Detect",
+     "severity": "info",
+     "url": "shokr-tracker.vercel.app:443",
+     "id": "tls-version",
+     "matcher": "",
+     "extracted": [
+      "tls13"
+     ],
+     "desc": "TLS version detection is a security process used to determine the version of the Transport Layer Security (TLS) protocol used by a computer or server. It is important to detect the TLS version in order to ensure secure communication between two computers or servers. "
+    },
+    {
+     "name": "Wappalyzer Technology Detection",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "tech-detect",
+     "matcher": "astro",
+     "extracted": [],
+     "desc": ""
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "strict-transport-security",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "content-security-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "x-frame-options",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "x-content-type-options",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "x-permitted-cross-domain-policies",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "referrer-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-opener-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "permissions-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-embedder-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "HTTP Missing Security Headers",
+     "severity": "info",
+     "url": "https://shokr-tracker.vercel.app",
+     "id": "http-missing-security-headers",
+     "matcher": "cross-origin-resource-policy",
+     "extracted": [],
+     "desc": "This template searches for missing HTTP security headers. The impact of these missing headers can vary. "
+    },
+    {
+     "name": "Detect SSL Certificate Issuer",
+     "severity": "info",
+     "url": "shokr-tracker.vercel.app:443",
+     "id": "ssl-issuer",
+     "matcher": "",
+     "extracted": [
+      "Google Trust Services"
+     ],
+     "desc": "Extract the issuer's organization from the target's certificate. Issuers are entities which sign and distribute certificates. "
+    },
+    {
+     "name": "SSL DNS Names",
+     "severity": "info",
+     "url": "shokr-tracker.vercel.app:443",
+     "id": "ssl-dns-names",
+     "matcher": "",
+     "extracted": [
+      "*.vercel.app"
+     ],
+     "desc": "Extract the Subject Alternative Name (SAN) from the target's certificate. SAN facilitates the usage of additional hostnames with the same certificate. "
+    },
+    {
+     "name": "Wildcard TLS Certificate",
+     "severity": "info",
+     "url": "shokr-tracker.vercel.app:443",
+     "id": "wildcard-tls",
+     "matcher": "",
+     "extracted": [
+      "CN: *.vercel.app",
+      " SAN: [*.vercel.app]"
+     ],
+     "desc": "Checks a sites certificate to see if there are wildcard CN or SAN entries. "
+    }
+   ],
+   "nikto": [
+    "GET /: The anti-clickjacking X-Frame-Options header is not present.",
+    "GET /: Uncommon header 'refresh' found, with contents: 0;url=https://shokr-tracker.vercel.app/"
+   ],
+   "zap": [
+    {
+     "name": "Content Security Policy (CSP) Header Not Set",
+     "risk": "medium",
+     "uris": [
+      "https://shokr-tracker.vercel.app",
+      "https://shokr-tracker.vercel.app/sitemap.xml"
+     ],
+     "desc": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a"
+    },
+    {
+     "name": "Permissions Policy Header Not Set",
+     "risk": "low",
+     "uris": [
+      "https://shokr-tracker.vercel.app",
+      "https://shokr-tracker.vercel.app/robots.txt",
+      "https://shokr-tracker.vercel.app/sitemap.xml"
+     ],
+     "desc": "Permissions Policy Header is an added layer of security that helps to restrict from unauthorized access or usage of browser/client features by web resources. This policy ensures the user privacy by limiting or specifying the features of the browsers can be used by the web resources. Permissions Poli"
+    },
+    {
+     "name": "Strict-Transport-Security Header Not Set",
+     "risk": "low",
+     "uris": [
+      "https://shokr-tracker.vercel.app",
+      "https://shokr-tracker.vercel.app/robots.txt",
+      "https://shokr-tracker.vercel.app/sitemap.xml"
+     ],
+     "desc": "HTTP Strict Transport Security (HSTS) is a web security policy mechanism whereby a web server declares that complying user agents (such as a web browser) are to interact with it using only secure HTTPS connections (i.e. HTTP layered over TLS/SSL). HSTS is an IETF standards track protocol and is spec"
+    },
+    {
+     "name": "Timestamp Disclosure - Unix",
+     "risk": "low",
+     "uris": [
+      "https://shokr-tracker.vercel.app",
+      "https://shokr-tracker.vercel.app",
+      "https://shokr-tracker.vercel.app"
+     ],
+     "desc": "A timestamp was disclosed by the application/web server. - Unix"
+    },
+    {
+     "name": "Modern Web Application",
+     "risk": "informational",
+     "uris": [
+      "https://shokr-tracker.vercel.app",
+      "https://shokr-tracker.vercel.app",
+      "https://shokr-tracker.vercel.app/robots.txt"
+     ],
+     "desc": "The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one."
+    },
+    {
+     "name": "Non-Storable Content",
+     "risk": "informational",
+     "uris": [
+      "https://shokr-tracker.vercel.app",
+      "https://shokr-tracker.vercel.app/robots.txt",
+      "https://shokr-tracker.vercel.app/sitemap.xml"
+     ],
+     "desc": "The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance."
+    }
+   ],
+   "zap_other": [],
+   "zap_total": 6,
+   "sqlmap": [],
+   "mode": "",
+   "notes": {}
   }
  ]
 }
