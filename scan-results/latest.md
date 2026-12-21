@@ -1,4 +1,4 @@
-# نتيجة الفحص العميق — 2026-12-14 17:41 UTC
+# نتيجة الفحص العميق — 2026-12-21 09:09 UTC
 
 فحص آلي (Nuclei + Nikto + ZAP baseline) على المواقع المسجّلة في `.github/scan-targets.json`. كل الأدوات قراءة فقط: مفيش قوالب هجومية، ولا تخمين كلمات سر، ولا fuzzing، ولا استغلال ثغرة.
 
@@ -8,12 +8,12 @@
 
 | الموقع | Nuclei | Nikto | ZAP |
 |---|---|---|---|
-| https://lecture-ai-ehf.pages.dev | معلومة 15 | 2 | 9 |
+| https://lecture-ai-ehf.pages.dev | معلومة 15 | 2 | 10 |
 | https://shokr-scan.pages.dev | معلومة 11 | 2 | 5 |
 | https://shokr-store.pages.dev | معلومة 14 | 2 | 8 |
 | https://shokr-tracker.vercel.app | معلومة 16 | 2 | 6 |
 
-الإجمالي: 0 خطير، 0 عالي، 9 متوسط، 8 بسيط، 75 معلومة.
+الإجمالي: 0 خطير، 0 عالي، 9 متوسط، 8 بسيط، 76 معلومة.
 
 ## https://lecture-ai-ehf.pages.dev
 
@@ -27,9 +27,6 @@
   - اتشاف: `tls12`
 - ⚪ **TLS Version - Detect** (معلومة) — `lecture-ai-ehf.pages.dev:443`
   - اتشاف: `tls13`
-- ⚪ **Exposed File Upload Form** (معلومة) — `https://lecture-ai-ehf.pages.dev`
-- ⚪ **Weak Content Security Policy - Detect** (معلومة) — `https://lecture-ai-ehf.pages.dev`
-  - اتشاف: `default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;`
 - ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://lecture-ai-ehf.pages.dev`
   - الاختبار: `google-font-api`
 - ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://lecture-ai-ehf.pages.dev`
@@ -42,6 +39,9 @@
   - الاختبار: `cross-origin-opener-policy`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://lecture-ai-ehf.pages.dev`
   - الاختبار: `cross-origin-resource-policy`
+- ⚪ **Exposed File Upload Form** (معلومة) — `https://lecture-ai-ehf.pages.dev`
+- ⚪ **Weak Content Security Policy - Detect** (معلومة) — `https://lecture-ai-ehf.pages.dev`
+  - اتشاف: `default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://accounts.google.com; style-src 'self' 'unsafe-inline' h`
 - ⚪ **Detect SSL Certificate Issuer** (معلومة) — `lecture-ai-ehf.pages.dev:443`
   - اتشاف: `Let's Encrypt`
 - ⚪ **SSL DNS Names** (معلومة) — `lecture-ai-ehf.pages.dev:443`
@@ -65,6 +65,8 @@
   - Cross-Origin-Opener-Policy header is a response header that allows a site to control if others included documents share the same browsing context. Sharing the same browsing context with untrusted documents might lead to data leak.
 - ⚪ **Modern Web Application** (معلومة) — `https://lecture-ai-ehf.pages.dev`
   - The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.
+- ⚪ **Non-Storable Content** (معلومة) — `https://lecture-ai-ehf.pages.dev/privacy.html`
+  - The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.
 - ⚪ **Re-examine Cache-control Directives** (معلومة) — `https://lecture-ai-ehf.pages.dev`
   - The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.
 - ⚪ **Storable but Non-Cacheable Content** (معلومة) — `https://lecture-ai-ehf.pages.dev`
@@ -87,14 +89,14 @@
   - اتشاف: `tls12`
 - ⚪ **TLS Version - Detect** (معلومة) — `shokr-scan.pages.dev:443`
   - اتشاف: `tls13`
-- ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://shokr-scan.pages.dev`
-  - الاختبار: `cloudflare`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
   - الاختبار: `x-permitted-cross-domain-policies`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
   - الاختبار: `cross-origin-embedder-policy`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-scan.pages.dev`
   - الاختبار: `cross-origin-resource-policy`
+- ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://shokr-scan.pages.dev`
+  - الاختبار: `cloudflare`
 - ⚪ **Detect SSL Certificate Issuer** (معلومة) — `shokr-scan.pages.dev:443`
   - اتشاف: `Let's Encrypt`
 - ⚪ **SSL DNS Names** (معلومة) — `shokr-scan.pages.dev:443`
@@ -132,26 +134,26 @@
   - اتشاف: `tls12`
 - ⚪ **TLS Version - Detect** (معلومة) — `shokr-store.pages.dev:443`
   - اتشاف: `tls13`
-- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-store.pages.dev`
-  - الاختبار: `cross-origin-resource-policy`
-- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-store.pages.dev`
-  - الاختبار: `x-permitted-cross-domain-policies`
-- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-store.pages.dev`
-  - الاختبار: `cross-origin-embedder-policy`
-- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-store.pages.dev`
-  - الاختبار: `cross-origin-opener-policy`
-- ⚪ **Missing Subresource Integrity** (معلومة) — `https://shokr-store.pages.dev/`
-  - اتشاف: `https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Anton&display=swap`
 - ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://shokr-store.pages.dev`
   - الاختبار: `google-font-api`
 - ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://shokr-store.pages.dev`
   - الاختبار: `cloudflare`
+- ⚪ **Missing Subresource Integrity** (معلومة) — `https://shokr-store.pages.dev/`
+  - اتشاف: `https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Anton&display=swap`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-store.pages.dev`
+  - الاختبار: `cross-origin-embedder-policy`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-store.pages.dev`
+  - الاختبار: `cross-origin-opener-policy`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-store.pages.dev`
+  - الاختبار: `cross-origin-resource-policy`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-store.pages.dev`
+  - الاختبار: `x-permitted-cross-domain-policies`
 - ⚪ **Detect SSL Certificate Issuer** (معلومة) — `shokr-store.pages.dev:443`
   - اتشاف: `Let's Encrypt`
 - ⚪ **SSL DNS Names** (معلومة) — `shokr-store.pages.dev:443`
   - اتشاف: `*.shokr-store.pages.dev`، `shokr-store.pages.dev`
 - ⚪ **Wildcard TLS Certificate** (معلومة) — `shokr-store.pages.dev:443`
-  - اتشاف: `CN: shokr-store.pages.dev`، ` SAN: [*.shokr-store.pages.dev shokr-store.pages.dev]`
+  - اتشاف: ` SAN: [*.shokr-store.pages.dev shokr-store.pages.dev]`، `CN: shokr-store.pages.dev`
 
 ### ZAP (فحص سلبي)
 
@@ -188,9 +190,7 @@
 - ⚪ **Wappalyzer Technology Detection** (معلومة) — `https://shokr-tracker.vercel.app`
   - الاختبار: `astro`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
-  - الاختبار: `strict-transport-security`
-- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
-  - الاختبار: `content-security-policy`
+  - الاختبار: `permissions-policy`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
   - الاختبار: `x-frame-options`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
@@ -200,13 +200,15 @@
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
   - الاختبار: `referrer-policy`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
-  - الاختبار: `cross-origin-opener-policy`
-- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
-  - الاختبار: `permissions-policy`
+  - الاختبار: `strict-transport-security`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
   - الاختبار: `cross-origin-embedder-policy`
 - ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
+  - الاختبار: `cross-origin-opener-policy`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
   - الاختبار: `cross-origin-resource-policy`
+- ⚪ **HTTP Missing Security Headers** (معلومة) — `https://shokr-tracker.vercel.app`
+  - الاختبار: `content-security-policy`
 - ⚪ **Detect SSL Certificate Issuer** (معلومة) — `shokr-tracker.vercel.app:443`
   - اتشاف: `Google Trust Services`
 - ⚪ **SSL DNS Names** (معلومة) — `shokr-tracker.vercel.app:443`
